@@ -14,6 +14,7 @@
   <link rel="icon" href="assets/icoon_vector.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icoon_180.png">
   <link rel="preload" href="assets/straat.webp" as="image">
+  <link rel="preload" href="assets/portret_pinto.webp" as="image">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -42,6 +43,17 @@
 
   <!-- Plaats en datum, verschijnt na Begin -->
   <div id="place" aria-live="polite"></div>
+
+  <!-- Pinto -->
+  <div id="pinto" aria-hidden="true">
+    <img src="assets/portret_pinto.webp" alt="">
+    <div id="glow"></div>
+  </div>
+
+  <!-- Ondertitels -->
+  <div id="subtitle" aria-live="polite"><span class="name"></span><span class="line"></span></div>
+
+  <button id="again" type="button">Opnieuw</button>
 
   <script src="app.js"></script>
 </body>
