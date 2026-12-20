@@ -1,9 +1,7 @@
 # Beeld en geluid
 
-Zet hier deze bestanden neer, met precies deze namen:
-
-- chatgpt_1_straat.png: het stille straatbeeld
-- anim_straat_lus.mp4: de levende lus
-- straatgeluid.mp3: het straatgeluid (mag later)
-- icoon_vector.svg en favicon.ico: uit het merkpakket
-- portret_pinto.png: voor stap 2
+- straat.webp: het stille straatbeeld (verkleind voor de telefoon)
+- straat_lus.mp4: de levende lus (verkleind voor de telefoon)
+- portret_pinto.webp: Pinto, voor stap 2
+- icoon_vector.svg, favicon.ico, icoon_*.png: het icoon
+- straatgeluid.mp3: nog aan te leveren

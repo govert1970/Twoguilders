@@ -31,7 +31,7 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: 62% center; /* hoofdhuis en stoep in beeld op een staande telefoon */
 }
 #scene video { opacity: 0; transition: opacity 1.2s ease; }
 #scene video.playing { opacity: 1; }
@@ -61,7 +61,7 @@ body.playing #scene { opacity: 1; filter: none; }
 }
 body.playing #start { opacity: 0; pointer-events: none; }
 
-#icon { width: 96px; height: 96px; margin-bottom: 0.5rem; }
+#icon { width: 96px; height: 96px; margin-bottom: 0.5rem; border-radius: 22%; box-shadow: 0 4px 18px rgba(0,0,0,0.6); }
 
 h1 {
   margin: 0;
