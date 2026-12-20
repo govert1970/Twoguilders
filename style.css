@@ -237,3 +237,16 @@ body.mode-b.pinto #scene { filter: brightness(0.5) blur(1.5px); }
   transition: opacity 1s ease;
 }
 body.done #again { opacity: 1; pointer-events: auto; }
+
+/* ---------- TIJDELIJK: vormkeuze ---------- */
+#modes { display: flex; align-items: center; gap: 0.4rem; margin-top: 1.6rem; font-size: 0.85rem; opacity: 0.75; }
+#modes button {
+  font: inherit;
+  color: var(--paper);
+  background: rgba(20, 16, 11, 0.55);
+  border: 1px solid rgba(239, 227, 200, 0.3);
+  border-radius: 999px;
+  width: 2.2rem;
+  height: 2.2rem;
+}
+#modes button[aria-checked="true"] { border-color: var(--gold); color: var(--gold); }
