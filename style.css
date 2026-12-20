@@ -238,3 +238,23 @@ body.done #again { opacity: 1; pointer-events: auto; }
   height: 2.2rem;
 }
 #modes button[aria-checked="true"] { border-color: var(--gold); color: var(--gold); }
+
+/* ---------- Brede schermen (laptop): Pinto als staand portret in het midden ---------- */
+@media (min-aspect-ratio: 4/5) {
+  body.mode-d #pinto {
+    inset: 0 auto auto 50%;
+    height: 92vh;
+    width: auto;
+    aspect-ratio: 3 / 4;
+    transform: translateX(-50%);
+    -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 44%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 52% at 50% 44%, #000 62%, transparent 100%);
+  }
+  body.mode-a #pinto {
+    top: 4%;
+    height: 82vh;
+    width: auto;
+  }
+  #subtitle { font-size: clamp(1.2rem, 1.7vw, 1.6rem); left: 15%; right: 15%; }
+  #place { font-size: clamp(1.1rem, 1.5vw, 1.4rem); }
+}
