@@ -128,9 +128,9 @@ h1 {
 #place.show { opacity: 1; }
 
 /* ---------- Pinto ----------
-   Drie vormen om te vergelijken, te kiezen met ?pinto=a, b of d achter de link.
+   Twee vormen om te vergelijken, te kiezen op het startscherm of met ?pinto=a.
    d (standaard): de camera loopt naar de deur, daarna oog in oog op volledig scherm.
-   a: Pinto doemt op uit de straat.  b: Pinto in een lijst over de straat. */
+   a: Pinto doemt op uit de straat. */
 #pinto {
   position: fixed;
   opacity: 0;
@@ -181,18 +181,6 @@ body.mode-a #pinto {
   mask-image: radial-gradient(ellipse 50% 50% at 50% 46%, #000 55%, transparent 97%);
 }
 body.mode-a.pinto #scene { filter: brightness(0.4) blur(2px); }
-
-/* b: in een lijst */
-body.mode-b #pinto {
-  left: 50%;
-  top: 8%;
-  width: 64%;
-  aspect-ratio: 3 / 4;
-  transform: translateX(-50%);
-  border: 10px solid #5a3e1b;
-  box-shadow: inset 0 0 0 3px #b8904a, 0 0 0 2px #2a1a08, 0 18px 50px rgba(0, 0, 0, 0.85);
-}
-body.mode-b.pinto #scene { filter: brightness(0.5) blur(1.5px); }
 
 /* ---------- Ondertitels ---------- */
 #subtitle {

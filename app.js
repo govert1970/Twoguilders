@@ -32,8 +32,8 @@ const TEXT = {
 
 const state = { lang: "nl" };
 
-// Welke vorm van Pinto: d (standaard), a of b. TIJDELIJK te kiezen op het startscherm of met ?pinto=a.
-let MODE = ["a", "b", "d"].includes(new URLSearchParams(location.search).get("pinto"))
+// Welke vorm van Pinto: d (standaard) of a. TIJDELIJK te kiezen op het startscherm of met ?pinto=a.
+let MODE = ["a", "d"].includes(new URLSearchParams(location.search).get("pinto"))
   ? new URLSearchParams(location.search).get("pinto")
   : "d";
 
