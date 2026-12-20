@@ -1,0 +1,14 @@
+{
+  "name": "Two Guilders: A life in Amsterdam, 1650",
+  "short_name": "Two Guilders",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14100b",
+  "theme_color": "#14100b",
+  "icons": [
+    { "src": "assets/icoon_vector.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icoon_192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icoon_512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

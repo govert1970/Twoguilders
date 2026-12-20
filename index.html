@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Two Guilders: A life in Amsterdam, 1650</title>
+  <meta name="theme-color" content="#14100b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Two Guilders">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/icoon_vector.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icoon_180.png">
+  <link rel="preload" href="assets/chatgpt_1_straat.png" as="image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- De straat: stil beeld eronder, levende lus erover -->
+  <div id="scene" aria-hidden="true">
+    <img id="still" src="assets/chatgpt_1_straat.png" alt="">
+    <video id="loop" src="assets/anim_straat_lus.mp4" muted loop playsinline preload="auto"
+           poster="assets/chatgpt_1_straat.png"></video>
+    <div id="vignette"></div>
+  </div>
+
+  <!-- Startscherm -->
+  <main id="start">
+    <img id="icon" src="assets/icoon_vector.svg" alt="" width="96" height="96" onerror="this.remove()">
+    <h1>Two Guilders</h1>
+    <p class="sub">A life in Amsterdam, 1650</p>
+
+    <div id="lang" role="radiogroup" aria-label="Taal / Language">
+      <button type="button" data-lang="nl" aria-checked="true" role="radio">Nederlands</button>
+      <button type="button" data-lang="en" aria-checked="false" role="radio">English</button>
+    </div>
+
+    <button id="begin" type="button">Begin</button>
+    <p class="hint" id="hint">Zet je geluid aan</p>
+  </main>
+
+  <!-- Plaats en datum, verschijnt na Begin -->
+  <div id="place" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
