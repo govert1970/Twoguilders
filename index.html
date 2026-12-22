@@ -1,67 +1,38 @@
 <!DOCTYPE html>
-<html lang="nl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Two Guilders: A life in Amsterdam, 1650</title>
-  <meta name="theme-color" content="#14100b">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Two Guilders">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="assets/favicon.ico" sizes="any">
-  <link rel="icon" href="assets/icoon_vector.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/icoon_180.png">
-  <link rel="preload" href="assets/straat.webp" as="image">
-  <link rel="preload" href="assets/portret_pinto.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <!-- De straat: stil beeld eronder, levende lus erover -->
-  <div id="scene" aria-hidden="true">
-    <img id="still" src="assets/straat.webp" alt="">
-    <video id="loop" src="assets/straat_lus.mp4" muted loop playsinline preload="auto"
-           poster="assets/straat.webp"></video>
-    <div id="vignette"></div>
-  </div>
-
-  <!-- Startscherm -->
-  <main id="start">
-    <img id="icon" src="assets/icoon_vector.svg" alt="" width="96" height="96" onerror="this.remove()">
-    <h1>Two Guilders</h1>
-    <p class="sub">A life in Amsterdam, 1650</p>
-
-    <div id="lang" role="radiogroup" aria-label="Taal / Language">
-      <button type="button" data-lang="nl" aria-checked="true" role="radio">Nederlands</button>
-      <button type="button" data-lang="en" aria-checked="false" role="radio">English</button>
-    </div>
-
-    <button id="begin" type="button">Begin</button>
-    <p class="hint" id="hint">Zet je geluid aan</p>
-
-    <!-- TIJDELIJK: om de vormen van Pinto te vergelijken. Gaat weg na de keuze. -->
-    <div id="modes" role="radiogroup" aria-label="Vorm">
-      <span>Vorm:</span>
-      <button type="button" data-mode="d" role="radio">D</button>
-      <button type="button" data-mode="a" role="radio">A</button>
-    </div>
-  </main>
-
-  <!-- Plaats en datum, verschijnt na Begin -->
-  <div id="place" aria-live="polite"></div>
-
-  <!-- Pinto -->
-  <div id="pinto" aria-hidden="true">
-    <img src="assets/portret_pinto.webp" alt="">
-    <div id="glow"></div>
-  </div>
-
-  <!-- Ondertitels -->
-  <div id="subtitle" aria-live="polite"><span class="name"></span><span class="line"></span></div>
-
-  <button id="again" type="button">Opnieuw</button>
-
-  <script src="app.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Guilders opening scene</title>
+<meta name="claude:search" content="A living painting: the opening scene of the Two Guilders history game, an old Dutch canal street that moves in real time. Clouds drift, chimneys smoke, water ripples, a maid carries a bucket, a man pushes a loaded cart and two gentlemen talk. Sliders set wind, clouds, smoke, water and time of day, with presets from morning to evening. Also a parallax-style animated painting or cinemagraph.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#8a3a22,#3d1a10);--deep:light-dark(#6f2c18,#2b110a);--ink:#fff6ea;--soft:#f3d3bd;--key:#f0d35a;--keyink:#2c1609}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Alegreya Sans",Candara,sans-serif;overflow-x:clip}
+#stage{position:relative;margin:0 auto;width:min(100%,calc(80vh*1.5));aspect-ratio:3/2;background:var(--deep);overflow:hidden}
+#stage canvas,#stage img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#orig{opacity:0;transition:opacity .25s;pointer-events:none}#orig.on{opacity:1}
+#wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+#stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;background:#000}#stage:fullscreen canvas,#stage:fullscreen img{object-fit:contain}
+main{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 40px}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+h1{font:400 clamp(32px,5vw,46px)/1.05 "IM Fell DW Pica",Georgia,serif;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--deep);border:0;border-radius:4px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button[aria-pressed=true]{background:var(--key);color:var(--keyink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:6px 30px;margin:18px 0}
+label{display:block}input[type=range]{display:block;width:100%;height:36px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--deep)}input::-moz-range-track{height:6px;border-radius:3px;background:var(--deep)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--key)}input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--key)}
+p{margin:16px 0 0;color:var(--soft);max-width:66ch}
+</style></head><body>
+<div id="stage"><canvas id="cv" role="img" aria-label="Animated painting of a Dutch canal street in spring"></canvas><img id="orig" alt=""><div id="wait">Hanging the painting…</div></div>
+<main>
+<div class="top"><h1>Two Guilders</h1><div class="row" id="presets"></div></div>
+<div class="dials" id="dials"></div>
+<div class="row"><button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="hold">Hold to see the original</button><button id="folk" aria-pressed="true">People</button><button id="pace" aria-pressed="false">Painted steps</button><button id="play" aria-pressed="false">Pause</button><button id="full">Full screen</button></div>
+<p>Everything runs live from one painting, so it never loops. Painted steps shows about ten pictures a second, like stop motion. To zoom, pinch or double-click the painting, then drag to look around.</p>
+</main>
+<script src="assets.js"></script><script src="scene.js"></script>
+</body></html>

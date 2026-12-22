@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const x=await b.newContext({viewport:{width:900,height:760},hasTouch:true});const p=await x.newPage();const err=[];p.on('pageerror',e=>err.push(e.message));
+await p.goto('file:///home/user/guilders/page/index.html');await p.evaluate(()=>ready);await p.evaluate(()=>scene.size(300));const cam=()=>p.evaluate(()=>JSON.stringify(scene.cam));
+await p.evaluate(()=>{const s=scene.step;});const px=()=>p.evaluate(()=>{scene.render();const c=document.createElement('canvas');c.width=300;c.height=200;const g=c.getContext('2d');g.drawImage(scene.cv,0,0,300,200);return [...g.getImageData(0,0,300,200).data]});
+const diff=(a,b)=>a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0);
+await p.click('#play');const a=await px();await p.waitForTimeout(1000);console.log('paused diff',diff(a,await px()));await p.click('#play');await p.waitForTimeout(4000);console.log('running diff',diff(a,await px()));await p.click('#play');
+await p.evaluate(()=>scrollTo(0,0));const q=await p.locator('#cv').boundingBox();
+await p.mouse.dblclick(q.x+200,q.y+150);console.log('dblclick',await cam());
+await p.mouse.move(q.x+400,q.y+200);await p.mouse.down();await p.mouse.move(q.x+300,q.y+150,{steps:4});await p.mouse.up();console.log('drag',await cam());
+await p.keyboard.down('Control');await p.mouse.wheel(0,-60);await p.keyboard.up('Control');await p.waitForTimeout(200);console.log('pinch wheel',await cam());
+const c=await x.newCDPSession(p),t=(type,d)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:d?[{x:q.x+300-d,y:q.y+200,id:1},{x:q.x+300+d,y:q.y+200,id:2}]:[]});await t('touchStart',90);for(const d of[75,60,45])await t('touchMove',d);await t('touchEnd');console.log('touch pinch out',await cam());
+await p.locator('#hold').dispatchEvent('pointerdown');await p.waitForTimeout(500);console.log('orig loaded',await p.evaluate(()=>[document.getElementById('orig').naturalWidth,document.getElementById('orig').style.transform]));
+console.log('errors',err);await b.close()})();

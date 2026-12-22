@@ -1,0 +1,3 @@
+const {chromium}=require('playwright'),fs=require('fs');const[a,b]=process.argv.slice(2).map(Number);(async()=>{const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await br.newPage({viewport:{width:600,height:500}});
+await p.goto('file:///home/user/guilders/page/index.html');await p.evaluate(()=>ready);await p.evaluate(a=>{scene.hold();scene.size(1440);scene.who(560,1010);for(let i=0;i<a;i++)scene.step(1/24)},a);
+for(let i=a;i<b;i++){const u=await p.evaluate(()=>{scene.step(1/24);scene.render();return scene.cv.toDataURL('image/jpeg',.94)});fs.writeFileSync(`work/fr/${String(i).padStart(4,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'))}await br.close()})();
