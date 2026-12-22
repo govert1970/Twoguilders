@@ -32,24 +32,6 @@ const TEXT = {
 
 const state = { lang: "nl" };
 
-// Welke vorm van Pinto: d (standaard) of a. TIJDELIJK te kiezen op het startscherm of met ?pinto=a.
-let MODE = ["a", "d"].includes(new URLSearchParams(location.search).get("pinto"))
-  ? new URLSearchParams(location.search).get("pinto")
-  : "d";
-
-function setMode(mode) {
-  document.body.classList.remove("mode-" + MODE);
-  MODE = mode;
-  document.body.classList.add("mode-" + MODE);
-  document.querySelectorAll("#modes button").forEach((b) => {
-    b.setAttribute("aria-checked", String(b.dataset.mode === mode));
-  });
-  history.replaceState(null, "", mode === "d" ? location.pathname : "?pinto=" + mode);
-}
-document.querySelectorAll("#modes button").forEach((btn) => {
-  btn.addEventListener("click", () => setMode(btn.dataset.mode));
-});
-
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const body = document.body;
@@ -189,8 +171,6 @@ $("begin").addEventListener("click", () => {
 });
 
 $("again").addEventListener("click", () => location.reload());
-
-setMode(MODE);
 
 // Kies de taal van de telefoon als die Engels is.
 if (!(navigator.language || "nl").toLowerCase().startsWith("nl")) setLang("en");

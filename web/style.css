@@ -141,9 +141,7 @@ h1 {
 #place.show { opacity: 1; }
 
 /* ---------- Pinto ----------
-   Twee vormen om te vergelijken, te kiezen op het startscherm of met ?pinto=a.
-   d (standaard): de camera loopt naar de deur, daarna oog in oog op volledig scherm.
-   a: Pinto doemt op uit de straat. */
+   De camera loopt naar de deur, daarna sta je oog in oog met hem op volledig scherm. */
 #pinto {
   position: fixed;
   opacity: 0;
@@ -176,25 +174,14 @@ body.live-portrait #glow { display: none; } /* het levende portret regelt zijn e
 body.speaking #glow { animation: breathe 2.8s ease-in-out infinite alternate; }
 @keyframes breathe { from { opacity: 0.1; } to { opacity: 0.6; } }
 
-/* d: oog in oog */
-body.mode-d #pinto {
+/* Oog in oog: het portret vult het scherm, de straat vervaagt */
+#pinto {
   inset: 0 0 14% 0;
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
-body.mode-d.pinto #scene { opacity: 0; transition: opacity 2.4s ease; }
+body.pinto #scene { opacity: 0; transition: opacity 2.4s ease; }
 
-/* a: opdoemen uit de straat */
-body.mode-a #pinto {
-  left: 50%;
-  top: 7%;
-  width: 76%;
-  aspect-ratio: 3 / 4;
-  transform: translateX(-50%);
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 46%, #000 55%, transparent 97%);
-  mask-image: radial-gradient(ellipse 50% 50% at 50% 46%, #000 55%, transparent 97%);
-}
-body.mode-a.pinto #scene { filter: brightness(0.4) blur(2px); }
 
 /* ---------- Ondertitels ---------- */
 #subtitle {
@@ -240,22 +227,10 @@ body.mode-a.pinto #scene { filter: brightness(0.4) blur(2px); }
 }
 body.done #again { opacity: 1; pointer-events: auto; }
 
-/* ---------- TIJDELIJK: vormkeuze ---------- */
-#modes { display: flex; align-items: center; gap: 0.4rem; margin-top: 1.6rem; font-size: 0.85rem; opacity: 0.75; }
-#modes button {
-  font: inherit;
-  color: var(--paper);
-  background: rgba(20, 16, 11, 0.55);
-  border: 1px solid rgba(239, 227, 200, 0.3);
-  border-radius: 999px;
-  width: 2.2rem;
-  height: 2.2rem;
-}
-#modes button[aria-checked="true"] { border-color: var(--gold); color: var(--gold); }
 
 /* ---------- Brede schermen (laptop): Pinto als staand portret in het midden ---------- */
 @media (min-aspect-ratio: 4/5) {
-  body.mode-d #pinto {
+  #pinto {
     inset: 0 auto auto 50%;
     height: 92vh;
     width: auto;
@@ -263,11 +238,6 @@ body.done #again { opacity: 1; pointer-events: auto; }
     transform: translateX(-50%);
     -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 44%, #000 62%, transparent 100%);
     mask-image: radial-gradient(ellipse 50% 52% at 50% 44%, #000 62%, transparent 100%);
-  }
-  body.mode-a #pinto {
-    top: 4%;
-    height: 82vh;
-    width: auto;
   }
   #subtitle { font-size: clamp(1.2rem, 1.7vw, 1.6rem); left: 15%; right: 15%; }
   #place { font-size: clamp(1.1rem, 1.5vw, 1.4rem); }
