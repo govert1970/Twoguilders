@@ -58,8 +58,8 @@
       float breath = sin(t * 1.35) * 0.5 + 0.5;            // ongeveer 4,6 seconden per ademhaling
       breath = breath * breath * (3.0 - 2.0 * breath);
       float body = smoothstep(0.30, 0.95, q.y);
-      q.y += (0.0012 + 0.0050 * body) * (breath - 0.5);
-      q.x = 0.52 + (q.x - 0.52) * (1.0 - 0.0045 * body * (breath - 0.5));
+      q.y += (0.0016 + 0.0088 * body) * (breath - 0.5);
+      q.x = 0.52 + (q.x - 0.52) * (1.0 - 0.0080 * body * (breath - 0.5));
       // Als hij spreekt: een heel kleine beweging van het hoofd.
       q.x += speak * 0.0012 * sin(t * 2.3) * (1.0 - body);
       q.y += speak * 0.0010 * sin(t * 3.1 + 1.0) * (1.0 - body);
@@ -136,7 +136,10 @@
     img.style.display = "none";
     document.body.classList.add("live-portrait");
 
-    // Knipperen: om de 3 tot 7 seconden, soms twee keer kort achter elkaar.
+    // Knipperen: om de 3 tot 7 seconden, een enkele keer twee keer na elkaar.
+    // Een knipper duurt ruim 0,4 seconde: rustig dicht, heel even dicht, iets trager weer open.
+    const CLOSE = 0.14, HOLD = 0.05, OPEN = 0.24;
+    const ease = (x) => x * x * (3 - 2 * x);
     let blinkStart = -1;
     let nextBlink = 2.5;
     let forced = null; // alleen voor testen: vaste stand van het ooglid
@@ -144,22 +147,19 @@
       if (forced !== null) return forced;
       if (blinkStart < 0 && now >= nextBlink) blinkStart = now;
       if (blinkStart < 0) return 0;
-      const x = (now - blinkStart) / 0.22; // een knipper duurt ruim 0,2 seconde
-      if (x >= 1) {
+      const d = now - blinkStart;
+      if (d >= CLOSE + HOLD + OPEN) {
         blinkStart = -1;
-        nextBlink = now + (Math.random() < 0.18 ? 0.25 : 3 + Math.random() * 4);
+        nextBlink = now + (Math.random() < 0.1 ? 0.45 : 3 + Math.random() * 4);
         return 0;
       }
-      return x < 0.4 ? x / 0.4 : 1 - (x - 0.4) / 0.6; // snel dicht, iets trager open
+      if (d < CLOSE) return ease(d / CLOSE);
+      if (d < CLOSE + HOLD) return 1;
+      return 1 - ease((d - CLOSE - HOLD) / OPEN);
     };
 
     let speak = 0;
-    const t0 = performance.now();
-    function frame() {
-      requestAnimationFrame(frame);
-      // Alleen tekenen als Pinto in beeld is; dat spaart de batterij.
-      if (!document.body.classList.contains("pinto") && forced === null) return;
-      const now = (performance.now() - t0) / 1000;
+    function draw(now) {
       const target = document.body.classList.contains("speaking") ? 1 : 0;
       speak += (target - speak) * 0.04;
       gl.uniform1f(uT, now);
@@ -167,9 +167,21 @@
       gl.uniform1f(uSpeak, speak);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+
+    const t0 = performance.now();
+    let manual = false; // alleen voor testen: beeldjes een voor een tekenen
+    function frame() {
+      requestAnimationFrame(frame);
+      // Alleen tekenen als Pinto in beeld is; dat spaart de batterij.
+      if (manual || (!document.body.classList.contains("pinto") && forced === null)) return;
+      draw((performance.now() - t0) / 1000);
+    }
     frame();
 
-    window.pintoPortrait = { setBlink: (v) => { forced = v; } };
+    window.pintoPortrait = {
+      setBlink: (v) => { forced = v; },
+      renderAt: (seconds) => { manual = true; draw(seconds); },
+    };
   }
 
   if (img.complete && img.naturalWidth) start();
