@@ -1,6 +1,8 @@
 // Living painting. All positions are in "painting units": the picture is 2000 x 1333.
 {
 const W=2000,H=1333,HORIZON=795,$=i=>document.getElementById(i),cv=$('cv');
+// Maker page (maker.html) has sliders and buttons; the game page (index.html) shows only the scene.
+const MAKER=!!$('dials');
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},TAU=Math.PI*2,{sin,cos,abs,hypot}=Math;
 // ---- settings: these numbers are what a game would drive
 const DIALS=[['wind','Wind'],['cloud','Clouds'],['smoke','Chimney smoke'],['water','Water'],['dusk','Evening sun']];
@@ -129,34 +131,34 @@ async function start(){
   {const a=.06*(.3+now.wind)*sin(T*1.7)+.05*now.wind*sin(WT*.8);sprite('chain',1,6,(x,y)=>rot(x,y,1088.5,199,a*(1+.25*(y-199)/50)))}
   gentlemen(T);
   if(folk){const m=[[maidR.at(maidD)[1],()=>maid(maidD,T)],[cartR.at(cartD)[1],()=>cart(cartD,T)]].sort((a,b)=>a[0]-b[0]);for(const q of m)q[1]();use(plate,{...tx,front:1});draw(FULL,1,1)}}
- const size=()=>{const r=cv.getBoundingClientRect(),w=Math.round(Math.min(2560,Math.max(600,Math.min(r.width,r.height*1.5)*Math.min(devicePixelRatio||1,2))));if(cv.width!==w){cv.width=w;cv.height=Math.round(w/1.5);render()}};
+ const size=()=>{const r=cv.getBoundingClientRect(),w=Math.round(Math.min(MAKER?2560:1800,Math.max(600,Math.min(r.width,r.height*1.5)*Math.min(devicePixelRatio||1,2))));if(cv.width!==w){cv.width=w;cv.height=Math.round(w/1.5);render()}};
  const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000);last=n;if(!run||!vis)return;if(pace){acc+=dt;if(acc<.1)return;step(acc);acc=0}else step(dt);render()};
  // ---- controls
- const KEY='two-guilders-scene';try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in set)if(typeof o[k]==='number')set[k]=now[k]=clamp(o[k],0,LIM[k])}catch(e){}
- const sync=()=>{try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}for(const[k]of DIALS)$(k).value=set[k]/LIM[k]*100;for(const b of $('presets').children)b.setAttribute('aria-pressed',Object.entries(PRESETS[b.textContent]).every(([k,v])=>abs(v-set[k])<.006))};
+ const KEY='two-guilders-scene';if(MAKER)try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in set)if(typeof o[k]==='number')set[k]=now[k]=clamp(o[k],0,LIM[k])}catch(e){}
+ const sync=()=>{if(!MAKER)return;try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}for(const[k]of DIALS)$(k).value=set[k]/LIM[k]*100;for(const b of $('presets').children)b.setAttribute('aria-pressed',Object.entries(PRESETS[b.textContent]).every(([k,v])=>abs(v-set[k])<.006))};
  const still=()=>{if(!run){Object.assign(now,set);render()}};
- for(const[k]of DIALS)$(k).addEventListener('input',e=>{set[k]=e.target.value/100*LIM[k];sync();still()});
+ if(MAKER){for(const[k]of DIALS)$(k).addEventListener('input',e=>{set[k]=e.target.value/100*LIM[k];sync();still()});
  for(const b of $('presets').children)b.onclick=()=>{Object.assign(set,PRESETS[b.textContent]);sync();still()};
  const hold=$('hold'),show=v=>()=>{if(v&&!$('orig').getAttribute('src'))$('orig').src='orig.jpg';$('orig').classList.toggle('on',v)};hold.onpointerdown=show(true);for(const e of['pointerup','pointerleave','pointercancel','blur'])hold.addEventListener(e,show(false));hold.onkeydown=e=>{if(e.key===' '||e.key==='Enter')show(true)()};hold.onkeyup=show(false);hold.oncontextmenu=e=>e.preventDefault();
  $('folk').onclick=e=>{folk=!folk;e.target.setAttribute('aria-pressed',folk);still()};$('pace').onclick=e=>{pace=!pace;e.target.setAttribute('aria-pressed',pace)};
  const pl=()=>{$('play').textContent=run?'Pause':'Play'};$('play').onclick=()=>{run=!run;pl()};pl();
- if($('stage').requestFullscreen)$('full').onclick=()=>$('stage').requestFullscreen().catch(()=>{});else $('full').hidden=true;
+ if($('stage').requestFullscreen)$('full').onclick=()=>$('stage').requestFullscreen().catch(()=>{});else $('full').hidden=true;}
  // ---- zoom: the camera moves and the visible part is drawn again at full sharpness
  const MAX=4,box=()=>{const r=cv.getBoundingClientRect(),w=Math.min(r.width,r.height*1.5);return{x:r.left+(r.width-w)/2,y:r.top+(r.height-w/1.5)/2,w}};
- const clampCam=()=>{cam.z=clamp(cam.z,1,MAX);const a=W/2/cam.z,b=H/2/cam.z;cam.x=clamp(cam.x,a,W-a);cam.y=clamp(cam.y,b,H-b);cv.style.touchAction=cam.z>1.001?'none':'pan-y';cv.style.cursor=cam.z>1.001?'grab':'';$('zin').disabled=cam.z>=MAX-.001;$('zout').disabled=cam.z<=1.001;
-  const o=$('orig'),b0=box();o.style.transformOrigin='50% 50%';o.style.transform=`scale(${cam.z}) translate(${(W/2-cam.x)/W*b0.w}px,${(H/2-cam.y)/H*b0.w/1.5}px)`;if(!run||pace)render()};
+ const clampCam=()=>{cam.z=clamp(cam.z,1,MAX);const a=W/2/cam.z,b=H/2/cam.z;cam.x=clamp(cam.x,a,W-a);cam.y=clamp(cam.y,b,H-b);cv.style.touchAction=cam.z>1.001?'none':'pan-y';cv.style.cursor=cam.z>1.001?'grab':'';if(MAKER){$('zin').disabled=cam.z>=MAX-.001;$('zout').disabled=cam.z<=1.001;
+  const o=$('orig'),b0=box();o.style.transformOrigin='50% 50%';o.style.transform=`scale(${cam.z}) translate(${(W/2-cam.x)/W*b0.w}px,${(H/2-cam.y)/H*b0.w/1.5}px)`}if(!run||pace)render()};
  const zoom=(k,px,py)=>{const b=box(),u=(px-b.x)/b.w-.5,v=(py-b.y)/(b.w/1.5)-.5,wx=cam.x+u*W/cam.z,wy=cam.y+v*H/cam.z;cam.z=clamp(cam.z*k,1,MAX);cam.x=wx-u*W/cam.z;cam.y=wy-v*H/cam.z;clampCam()};
- const mid=k=>{const b=box();zoom(k,b.x+b.w/2,b.y+b.w/3)};$('zin').onclick=()=>mid(1.5);$('zout').onclick=()=>mid(1/1.5);
+ if(MAKER){const mid=k=>{const b=box();zoom(k,b.x+b.w/2,b.y+b.w/3)};$('zin').onclick=()=>mid(1.5);$('zout').onclick=()=>mid(1/1.5);
  cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&!document.fullscreenElement)return;e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-60,60)*.008),e.clientX,e.clientY)},{passive:false});
  cv.addEventListener('dblclick',e=>zoom(cam.z>MAX/1.5?1/MAX:2,e.clientX,e.clientY));
  const fingers=new Map();cv.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{const o=fingers.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];if(fingers.size===2){const q=[...fingers].find(f=>f[0]!==e.pointerId)[1];zoom(hypot(n[0]-q[0],n[1]-q[1])/Math.max(20,hypot(o[0]-q[0],o[1]-q[1])),(n[0]+q[0])/2,(n[1]+q[1])/2)}else if(cam.z>1){const b=box();cam.x-=(n[0]-o[0])*W/b.w/cam.z;cam.y-=(n[1]-o[1])*W/b.w/cam.z;clampCam()}fingers.set(e.pointerId,n)});
- for(const e of['pointerup','pointercancel'])cv.addEventListener(e,x=>fingers.delete(x.pointerId));clampCam();
+ for(const e of['pointerup','pointercancel'])cv.addEventListener(e,x=>fingers.delete(x.pointerId))}clampCam();
  const ro=new ResizeObserver(size);ro.observe(cv);const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe(cv);
- sync();size();render();$('wait').remove();requestAnimationFrame(loop);
- window.scene={cam,step,render,set,now,seek(s,dt=1/30){for(let i=0;i<s/dt;i++)step(dt);render()},hold(){run=false},size(w){ro.disconnect();cv.width=w;cv.height=Math.round(w/1.5)},cv,who:(m,c)=>{if(m!=null)maidD=maidR.find(m);if(c!=null)cartD=cartR.find(c)}};
+ sync();size();render();$('wait')&&$('wait').remove();requestAnimationFrame(loop);
+ window.scene={cam,clampCam,step,render,set,now,seek(s,dt=1/30){for(let i=0;i<s/dt;i++)step(dt);render()},hold(){run=false},size(w){ro.disconnect();cv.width=w;cv.height=Math.round(w/1.5)},cv,who:(m,c)=>{if(m!=null)maidD=maidR.find(m);if(c!=null)cartD=cartR.find(c)}};
 }
-$('dials').innerHTML=DIALS.map(([k,n])=>`<label for="${k}">${n}<input type="range" id="${k}" min="0" max="100"></label>`).join('');
-$('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button>${n}</button>`).join('');
-window.ready=start().catch(e=>{$('wait').textContent='The scene could not start: '+e.message;$('orig').src='orig.jpg';$('orig').classList.add('on');console.error(e)});
+if(MAKER){$('dials').innerHTML=DIALS.map(([k,n])=>`<label for="${k}">${n}<input type="range" id="${k}" min="0" max="100"></label>`).join('');
+$('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button>${n}</button>`).join('')}
+window.ready=start().catch(e=>{if($('wait'))$('wait').textContent='The scene could not start: '+e.message;$('orig').src='orig.jpg';$('orig').classList.add('on');console.error(e)});
 }
