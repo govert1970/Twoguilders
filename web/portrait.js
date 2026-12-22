@@ -59,8 +59,8 @@
       breath = breath * breath * (3.0 - 2.0 * breath);
       // Het meest bij borst en schouders; de hand op de tabak blijft vrijwel stil liggen.
       float body = smoothstep(0.28, 0.50, q.y) * (1.0 - 0.85 * smoothstep(0.62, 0.86, q.y));
-      q.y += (0.0018 + 0.0105 * body) * (breath - 0.5);
-      q.x = 0.52 + (q.x - 0.52) * (1.0 - 0.0090 * body * (breath - 0.5));
+      q.y += (0.0016 + 0.0090 * body) * (breath - 0.5);
+      q.x = 0.52 + (q.x - 0.52) * (1.0 - 0.0078 * body * (breath - 0.5));
       // Als hij spreekt: een heel kleine beweging van het hoofd.
       q.x += speak * 0.0012 * sin(t * 2.3) * (1.0 - body);
       q.y += speak * 0.0010 * sin(t * 3.1 + 1.0) * (1.0 - body);
