@@ -9,7 +9,7 @@ const DIALS=[['wind','Wind'],['cloud','Clouds'],['smoke','Chimney smoke'],['wate
 // the top of each slider: beyond this the movement stops looking natural
 const LIM={wind:.58,cloud:.52,smoke:1,water:1,dusk:1};
 const PRESETS={Morning:{wind:.35,cloud:.35,smoke:.5,water:.4,dusk:0},'Windy noon':{wind:.58,cloud:.52,smoke:.6,water:.8,dusk:.08},'Late sun':{wind:.25,cloud:.3,smoke:.5,water:.35,dusk:.55},'Evening light':{wind:.2,cloud:.25,smoke:.6,water:.3,dusk:1}};
-const set={...PRESETS.Morning},now={...set};
+const set={...PRESETS['Windy noon']},now={...set};
 const GL=`#version 300 es
 precision highp float;
 `;
