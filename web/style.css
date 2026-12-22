@@ -72,7 +72,10 @@ body.playing #scene { opacity: 1; filter: none; }
 }
 body.playing #start { opacity: 0; pointer-events: none; }
 
-#icon { width: 96px; height: 96px; margin-bottom: 0.5rem; border-radius: 22%; box-shadow: 0 4px 18px rgba(0,0,0,0.6); }
+#coins { position: relative; width: 150px; height: 96px; margin-bottom: 0.5rem; }
+#coins img { position: absolute; top: 0; width: 96px; height: 96px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); }
+#coins img:first-child { left: 0; transform: rotate(-8deg); }
+#coins img:last-child { right: 0; transform: rotate(11deg); }
 
 h1 {
   margin: 0;
