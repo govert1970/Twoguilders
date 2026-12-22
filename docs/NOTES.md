@@ -30,3 +30,8 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - web/index.html uses the living painting as the street, without sliders (scene.js runs in player mode when there are no dials on the page).
 - The camera zooms in on the two gentlemen at the steps (PINTO_SPOT in web/app.js); Pinto is for now one of them.
 - Done from the Open list: game version, full screen, no sliders, title, start button, Vercel-ready.
+
+## Living portrait of Pinto (22 Dec 2026)
+- web/portrait.js redraws web/assets/portret_pinto.webp with WebGL: breathing (chest and shoulders), an occasional blink (the upper eyelid is stretched down over the eye), and a slow warm light on the face that grows a little while he speaks.
+- Eye positions are in EYES at the top of portrait.js, as fractions of the painting. A new portrait needs new positions.
+- Without WebGL the still portrait stays, with the old CSS glow.
