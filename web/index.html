@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two Guilders: A life in Amsterdam, 1650</title>
+<meta name="theme-color" content="#14100b">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" href="assets/icoon_vector.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icoon_180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- De straat: het levende schilderij (scene.js), met het stille schilderij als reserve -->
+<div id="scene">
+  <div id="frame">
+    <img id="orig" src="orig.jpg" alt="">
+    <canvas id="cv" role="img" aria-label="Levend schilderij van de Breestraat in 1650"></canvas>
+  </div>
+  <div id="vignette"></div>
+</div>
+
+<!-- Startscherm -->
+<div id="start">
+  <img id="icon" src="assets/icoon_vector.svg" alt="">
+  <h1>Two Guilders</h1>
+  <p class="sub">A life in Amsterdam, 1650</p>
+  <div id="lang" role="radiogroup" aria-label="Taal">
+    <button data-lang="nl" role="radio" aria-checked="true">Nederlands</button>
+    <button data-lang="en" role="radio" aria-checked="false">English</button>
+  </div>
+  <button id="begin">Begin</button>
+  <p class="hint" id="hint">Zet je geluid aan</p>
+  <div id="modes" role="radiogroup" aria-label="Vorm van Pinto (tijdelijk)">
+    <span>Pinto:</span>
+    <button data-mode="d" role="radio" aria-checked="true">d</button>
+    <button data-mode="a" role="radio" aria-checked="false">a</button>
+  </div>
+</div>
+
+<div id="place"></div>
+
+<div id="pinto"><img src="assets/portret_pinto.webp" alt="Daniel Pinto"><div id="glow"></div></div>
+
+<div id="subtitle"><span class="name"></span><span class="line"></span></div>
+
+<button id="again">Opnieuw</button>
+
+<script src="assets.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

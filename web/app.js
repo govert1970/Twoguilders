@@ -1,5 +1,5 @@
 // Two Guilders, demo fase 1.
-// Stap 1: startscherm, straat, lus en straatgeluid.
+// Stap 1: startscherm, het levende schilderij (scene.js) en straatgeluid.
 // Stap 2 (voorlopig zonder stemmen): verteller, Pinto verschijnt en spreekt, met ondertitels.
 // Spelstand bestaat alleen in dit tabblad; er wordt niets bewaard.
 
@@ -52,7 +52,6 @@ document.querySelectorAll("#modes button").forEach((btn) => {
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const video = $("loop");
 const body = document.body;
 
 // ---------- Taalkeuze ----------
@@ -108,10 +107,31 @@ function ambienceTo(volume, seconds) {
   g.linearRampToValueAtTime(volume, audioCtx.currentTime + seconds);
 }
 
-// ---------- Videolus ----------
-video.addEventListener("playing", () => video.classList.add("playing"));
-// Als de video ontbreekt of niet wil spelen, blijft het stille schilderij gewoon staan.
-video.addEventListener("error", () => video.remove());
+// ---------- Camera ----------
+// Het levende schilderij tekent elk beeld opnieuw, dus inzoomen blijft scherp.
+// Coördinaten in "schilderij-eenheden": het schilderij is 2000 x 1333.
+// Pinto staat voorlopig als een van de twee heren op de stoep.
+const PINTO_SPOT = { x: 1005, y: 815, z: 2.6 };
+
+async function zoomTo(target, ms) {
+  try { await window.ready; } catch (e) { return; }
+  const sc = window.scene;
+  if (!sc || !sc.cam) { await sleep(ms); return; } // geen levend schilderij: gewoon wachten
+  const from = { ...sc.cam };
+  const t0 = performance.now();
+  await new Promise((done) => {
+    const tick = (now) => {
+      const u = Math.min(1, (now - t0) / ms);
+      const e = u * u * (3 - 2 * u); // rustig op gang, rustig tot stilstand
+      sc.cam.z = from.z + (target.z - from.z) * e;
+      sc.cam.x = from.x + (target.x - from.x) * e;
+      sc.cam.y = from.y + (target.y - from.y) * e;
+      sc.clampCam();
+      if (u < 1) requestAnimationFrame(tick); else done();
+    };
+    requestAnimationFrame(tick);
+  });
+}
 
 // ---------- Ondertitels ----------
 async function say(name, line, { narrator = false } = {}) {
@@ -142,11 +162,11 @@ async function play() {
   await say("", t.narrator, { narrator: true });
   await sleep(800);
 
+  // De camera zoomt in op Pinto, die bij de stoep staat te praten
+  await zoomTo(PINTO_SPOT, 6000);
+  await sleep(600);
+
   // Pinto verschijnt
-  if (MODE === "d") {
-    body.classList.add("push"); // de camera loopt naar zijn deur
-    await sleep(3800);
-  }
   body.classList.add("pinto");
   ambienceTo(0.25, 2);
   await sleep(2600);
@@ -163,7 +183,6 @@ async function play() {
 // ---------- Begin ----------
 $("begin").addEventListener("click", () => {
   // Alles wat geluid of beeld start, moet binnen deze tik gebeuren (regel van iPhone).
-  video.play().catch(() => {});
   startAmbience();
   body.classList.add("playing");
   play();

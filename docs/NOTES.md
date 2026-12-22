@@ -15,12 +15,18 @@ Goal: a history game built step by step from paintings that stay paintings but f
 
 ## Open
 - Which setting becomes the opening? Suggested: Morning (wind .35, cloud .35, smoke .5, water .4, dusk 0).
-- Then: game version, full screen, no sliders, title "Two Guilders", start button, for Vercel.
 - Platform not confirmed (browser assumed). Not yet confirmed smooth on a real phone.
 - Weather could follow the story. Close-ups need their own painting.
 
-## Files
-- src.png: the painting, 3840x2560. Coordinates in code are 2000 wide.
-- work/shapes.py outlines; work/prep.py + work/wheel.py build tex/; work/pack.py packs page/assets.js
-- work/inpaint.cpp fills in the street behind the figures (g++ -O3 -fopenmp or plain -O3)
-- page/: the finished site. work/shot.js, ui2.js, ui3.js: checks. work/rec.js: records frames for a clip.
+## Files (repository layout since 22 Dec 2026)
+- work/src.png: the painting, 3840x2560. Coordinates in code are 2000 wide.
+- work/shapes.py outlines; work/prep.py + work/wheel.py build work/tex/; work/pack.py packs web/assets.js
+  (the scripts still use the old paths src.png, tex/, page/, work/: adjust before rebuilding)
+- work/inpaint.cpp fills in the street behind the figures (g++ -O3 -fopenmp or plain -O3); the built program is not kept in the repository
+- web/: the site. web/maker.html is the scene with sliders; web/index.html is the game demo.
+- work/shot.js, ui2.js, ui3.js: checks. work/rec.js: records frames for a clip.
+
+## Game version (22 Dec 2026)
+- web/index.html uses the living painting as the street, without sliders (scene.js runs in player mode when there are no dials on the page).
+- The camera zooms in on the two gentlemen at the steps (PINTO_SPOT in web/app.js); Pinto is for now one of them.
+- Done from the Open list: game version, full screen, no sliders, title, start button, Vercel-ready.

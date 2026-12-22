@@ -17,14 +17,24 @@ html, body {
   overscroll-behavior: none;
 }
 
-/* ---------- De straat ---------- */
+/* ---------- De straat ----------
+   #frame heeft de verhouding van het schilderij (3:2) en vult het scherm,
+   zoals object-fit: cover. Het levende schilderij tekent zichzelf daarin. */
+#frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 150vh);
+  aspect-ratio: 3 / 2;
+  transform: translate(-50%, -50%);
+}
+#frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #scene {
   position: fixed;
   inset: 0;
   opacity: 0.35;
   filter: brightness(0.55) saturate(0.8);
-  transform-origin: 50% 62%; /* de deur met de stoep */
-  transition: opacity 2.5s ease, filter 2.5s ease, transform 6s cubic-bezier(0.45, 0, 0.75, 1);
+  transition: opacity 2.5s ease, filter 2.5s ease;
 }
 #scene img, #scene video {
   position: absolute;
@@ -167,8 +177,7 @@ body.mode-d #pinto {
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
-body.mode-d.push #scene { transform: scale(2.2); }
-body.mode-d.pinto #scene { opacity: 0; transition: opacity 2.4s ease, transform 6s cubic-bezier(0.45, 0, 0.75, 1); }
+body.mode-d.pinto #scene { opacity: 0; transition: opacity 2.4s ease; }
 
 /* a: opdoemen uit de straat */
 body.mode-a #pinto {
