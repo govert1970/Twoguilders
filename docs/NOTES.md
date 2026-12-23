@@ -86,3 +86,9 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - work/geluid.py builds web/assets/straatgeluid.mp3 (89 s): the birds run all the time, the four street recordings follow each other. Each street recording had one bang close to full scale; it is pushed down so it does not jump out. Rumble below 70 Hz is removed. The result is set to -30 LUFS because the maker wants it in the background.
 - web/app.js plays it from Begin (browsers allow no sound before a tap), at volume 0.6, down to 0.25 while Pinto is in view. It restarts with a 3 s crossover instead of a hard loop.
 - Not judged by ear by the builder: the balance between birds and street is the maker's call. The knobs are at the top of work/geluid.py (STRAAT, VOGELS, KLAP_PLAFOND, DOEL_LUFS) and web/app.js (STRAAT_VOLUME, STRAAT_BIJ_PINTO).
+
+## Pinto's voice, fixed lines (23 Dec 2026)
+- The maker recorded Pinto's six fixed Dutch lines in one ElevenLabs take (work/geluid/pinto_vaste_zinnen.mp3). work/stem.py cuts them into web/assets/stem/. The cut points were found by measuring the silences and having an offline speech recogniser (sherpa-onnx with the Whisper base model) read each piece, because the builder cannot listen.
+- The lines carry no player name: the name shows large on screen and Pinto says "Zo heet je hier voortaan." The closing lines are "Morgen begin je bij mij in de kelder." (man) and "Morgen begin je bij mijn vrouw, Rachel." (woman). This replaces the earlier plan in which Pinto spoke the name; the display/voice forms of a name (Dircksz / Dirkszoon) stay in web/naam.js for when live speech comes.
+- The recogniser was unsure about the fourth line ("hiervoor aan", "voor taarm"); "voortaan" is the builder's reading and has to be confirmed by the maker.
+- web/app.js: speak(key) plays a recorded line and returns its length; subtitles then run at the pace of the voice. English has no voice yet and falls back to reading time.

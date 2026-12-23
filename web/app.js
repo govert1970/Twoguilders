@@ -30,11 +30,14 @@ const TEXT = {
     // Govert, 23 dec: Pinto vraagt eerst de naam en daarna gewoon naar de naam van de vader. Formulering VOORLOPIG.
     first: "Jou ken ik niet. Hoe heet je?",
     askFather: "En hoe heet je vader?",
-    askFrom: "Waar kom je vandaan?", // VOORLOPIG
-    nameLine: "Dan heet je hier {naam}.", // VOORLOPIG
+    // De zes zinnen van Pinto hieronder zijn door Govert ingesproken met Pinto's stem (web/assets/stem/).
+    // De tekst moet woord voor woord gelijk zijn aan de opname. De naam van de speler zit er niet in:
+    // die staat groot in beeld.
+    askFrom: "Waar kom je vandaan?",
+    nameLine: "Zo heet je hier voortaan.",
     closing: {
-      man: "Morgen begin je bij mij in de kelder, {naam}.", // VAST
-      vrouw: "Morgen begin je bij mijn vrouw Rachel, {naam}.", // VAST
+      man: "Morgen begin je bij mij in de kelder.",
+      vrouw: "Morgen begin je bij mijn vrouw, Rachel.",
     },
   },
   en: {
@@ -61,10 +64,10 @@ const TEXT = {
     first: "I don't know you. What is your name?",
     askFather: "And what is your father's name?",
     askFrom: "Where do you come from?",
-    nameLine: "Then here your name is {naam}.",
+    nameLine: "That is your name here from now on.",
     closing: {
-      man: "Tomorrow you start with me in the cellar, {naam}.",
-      vrouw: "Tomorrow you start with my wife Rachel, {naam}.",
+      man: "Tomorrow you start with me in the cellar.",
+      vrouw: "Tomorrow you start with my wife, Rachel.",
     },
   },
 };
@@ -184,6 +187,7 @@ async function startAmbience() {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") await audioCtx.resume();
+    loadVoices(); // de stem wacht niet op het straatgeluid
     const data = await ambienceLoad;
     if (!data) return; // geen straatgeluid: gewoon stil
     const buffer = await audioCtx.decodeAudioData(data.slice(0));
@@ -220,6 +224,47 @@ async function startAmbience() {
   } catch (e) {
     console.warn("Straatgeluid kon niet starten", e);
   }
+}
+
+// ---------- De stem van Pinto ----------
+// De vaste zinnen zijn vooraf opgenomen (work/stem.py knipt ze uit één opname van de maker).
+// Alleen in het Nederlands; in het Engels is er nog geen stem en blijft het bij ondertitels.
+const VOICE = {
+  nl: {
+    first: "pinto_nl_eerste",
+    askFather: "pinto_nl_vader",
+    askFrom: "pinto_nl_vandaan",
+    nameLine: "pinto_nl_naam",
+    closingMan: "pinto_nl_slot_man",
+    closingVrouw: "pinto_nl_slot_vrouw",
+  },
+};
+const STEM_VOLUME = 1.0;
+const voiceBuffers = {};
+
+// Haalt de zinnen op zodra het geluid mag starten (na de tik op Begin).
+async function loadVoices() {
+  const files = VOICE[state.lang];
+  if (!files || !audioCtx) return;
+  await Promise.all(Object.entries(files).map(async ([key, file]) => {
+    try {
+      const r = await fetch("assets/stem/" + file + ".mp3");
+      if (r.ok) voiceBuffers[key] = await audioCtx.decodeAudioData(await r.arrayBuffer());
+    } catch (e) { /* geen stem voor deze zin: dan alleen de ondertitel */ }
+  }));
+}
+
+// Speelt een opgenomen zin af. Geeft de lengte in seconden terug, of 0 als er geen opname is.
+function speak(key) {
+  const buffer = key && voiceBuffers[key];
+  if (!buffer || !audioCtx) return 0;
+  const src = audioCtx.createBufferSource();
+  const gain = audioCtx.createGain();
+  gain.gain.value = STEM_VOLUME;
+  src.buffer = buffer;
+  src.connect(gain).connect(audioCtx.destination);
+  src.start();
+  return buffer.duration;
 }
 
 // Straatgeluid zachter of harder zetten, bijvoorbeeld als Pinto spreekt.
@@ -288,8 +333,6 @@ function applyStreet() {
 }
 
 // ---------- Ondertitels ----------
-// "speech" is de tekst voor de stem als die anders is dan wat in beeld staat (Dirkszoon / Dircksz).
-// Die wordt gebruikt zodra de stemmen er zijn (stap 4).
 const readingTime = (line) => Math.max(2500, line.length * 65) + line.split(" ").length * 60;
 
 // De woorden verschijnen een voor een, in leestempo. Die kleine beweging trekt het oog naar de tekst,
@@ -297,17 +340,20 @@ const readingTime = (line) => Math.max(2500, line.length * 65) + line.split(" ")
 // zodat de tekst rustig leesbaar is. (Opgemerkt door Nicolie: zij keek naar het meisje en vergat te lezen.)
 const WORD_MS = 150;
 
-function showLine(name, line, narrator) {
+function showLine(name, line, narrator, seconds) {
   const sub = $("subtitle");
   sub.classList.remove("show");
   sub.classList.toggle("narrator", !!narrator);
   sub.querySelector(".name").textContent = name;
   const box = sub.querySelector(".line");
   box.textContent = "";
-  line.split(" ").forEach((word, i) => {
+  const words = line.split(" ");
+  // Met een stem komen de woorden op in het tempo van de stem; anders in leestempo.
+  const wordMs = seconds ? Math.min(WORD_MS * 2, (seconds * 1000 * 0.85) / words.length) : WORD_MS;
+  words.forEach((word, i) => {
     const span = document.createElement("span");
     span.className = "w";
-    span.style.transitionDelay = i * WORD_MS + "ms";
+    span.style.transitionDelay = i * wordMs + "ms";
     span.textContent = word;
     box.append(span, " ");
   });
@@ -322,10 +368,12 @@ async function hideLine() {
   await sleep(700);
 }
 
-async function say(name, line, { narrator = false, speech = line } = {}) {
-  showLine(name, line, narrator);
-  // Zonder stem: lees-tijd op basis van de lengte. Straks: zolang de stem duurt.
-  await sleep(readingTime(line));
+// voice: de naam van een opgenomen zin (zie VOICE). Is die er, dan duurt de zin zo lang als de stem
+// en komen de woorden in dat tempo op. Is er geen stem (bijvoorbeeld in het Engels), dan geldt de leestijd.
+async function say(name, line, { narrator = false, voice = null } = {}) {
+  const seconds = speak(voice);
+  showLine(name, line, narrator, seconds);
+  await sleep(seconds ? seconds * 1000 + 600 : readingTime(line));
   await hideLine();
 }
 
@@ -361,10 +409,11 @@ function waitForAnswer() {
   });
 }
 
-async function ask(line) {
+async function ask(line, voice) {
   body.classList.add("speaking");
-  showLine("Daniel Pinto", line);
-  await sleep(Math.max(1500, line.length * 45));
+  const seconds = speak(voice);
+  showLine("Daniel Pinto", line, false, seconds);
+  await sleep(seconds ? seconds * 1000 : Math.max(1500, line.length * 45));
   body.classList.remove("speaking");
   body.classList.add("asking");
   const answer = await waitForAnswer();
@@ -374,8 +423,6 @@ async function ask(line) {
 }
 
 // ---------- De naam van de speler ----------
-const withName = (template, name) => template.replace("{naam}", name);
-
 function showName() {
   $("name-text").textContent = state.name.toon;
   body.classList.add("named");
@@ -384,20 +431,18 @@ function showName() {
 // Pinto vraagt eerst de naam, dan de naam van de vader, en als die er niet is de herkomst.
 // Noemt de speler zijn vader al uit zichzelf ("mijn vader heet Dirk"), dan slaat Pinto de tweede vraag over.
 async function askName(t) {
-  const first = Naam.leesAntwoord(await ask(t.first), false);
+  const first = Naam.leesAntwoord(await ask(t.first, "first"), false);
   let vader = first.vader;
   let herkomst = null;
-  if (!vader) vader = Naam.leesVader(await ask(t.askFather));
-  if (!vader) herkomst = Naam.leesHerkomst(await ask(t.askFrom));
+  if (!vader) vader = Naam.leesVader(await ask(t.askFather, "askFather"));
+  if (!vader) herkomst = Naam.leesHerkomst(await ask(t.askFrom, "askFrom"));
 
   state.name = Naam.maakNaam({ voornaam: first.voornaam, vader, herkomst, geslacht: state.who });
 
-  // Pinto spreekt de naam uit en de naam komt groot in beeld.
+  // De naam komt groot in beeld en Pinto zegt: "Zo heet je hier voortaan."
   body.classList.add("speaking");
   showName();
-  await say("Daniel Pinto", withName(t.nameLine, state.name.toon), {
-    speech: withName(t.nameLine, state.name.spreek),
-  });
+  await say("Daniel Pinto", t.nameLine, { voice: "nameLine" });
   body.classList.remove("speaking");
 }
 
@@ -418,10 +463,9 @@ $("name-form").addEventListener("submit", (e) => {
   $("playername").classList.remove("editing");
 });
 
-// Pinto's slotzin, met de naam. Wordt gebruikt bij het einde van de scène (stap 5).
+// Pinto's slotzin: een man begint bij hem in de kelder, een vrouw bij zijn vrouw Rachel.
 function closingLine() {
-  const template = TEXT[state.lang].closing[state.who];
-  return { line: withName(template, state.name.toon), speech: withName(template, state.name.spreek) };
+  return { line: TEXT[state.lang].closing[state.who], voice: state.who === "vrouw" ? "closingVrouw" : "closingMan" };
 }
 
 // Het toetsenbord van de telefoon mag het antwoordveld niet bedekken (iPhone).
@@ -477,8 +521,9 @@ async function play() {
   // zodat de speler krijgt wat de opening beloofde: werk.
   const end = closingLine();
   body.classList.add("speaking");
-  showLine("Daniel Pinto", end.line);
-  await sleep(readingTime(end.line));
+  const endSeconds = speak(end.voice);
+  showLine("Daniel Pinto", end.line, false, endSeconds);
+  await sleep(endSeconds ? endSeconds * 1000 + 1200 : readingTime(end.line));
   body.classList.remove("speaking");
   body.classList.add("done");
 }
