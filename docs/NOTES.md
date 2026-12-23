@@ -80,3 +80,9 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - The maker made a closed-eyes version of Pinto's portrait in ChatGPT. It matched the open-eyes painting almost exactly (measured shift under one pixel); work/ogen_dicht.py lays it on the first painting, matches the colour on the skin around the eyes and writes web/assets/portret_pinto_ogen_dicht.webp.
 - web/portrait.js blends that painting in around the eyes only, wiping from the top, for a bit over 0.4 s every 3 to 7 s. Nothing above the eyes moves.
 - A new portrait of Pinto needs a new closed-eyes version and new eye positions (EYES).
+
+## Street sound (23 Dec 2026)
+- The maker supplied four street recordings (25 s each) and one of birds (20 s), made with ElevenLabs sound effects; they are kept in work/geluid/.
+- work/geluid.py builds web/assets/straatgeluid.mp3 (89 s): the birds run all the time, the four street recordings follow each other. Each street recording had one bang close to full scale; it is pushed down so it does not jump out. Rumble below 70 Hz is removed. The result is set to -30 LUFS because the maker wants it in the background.
+- web/app.js plays it from Begin (browsers allow no sound before a tap), at volume 0.6, down to 0.25 while Pinto is in view. It restarts with a 3 s crossover instead of a hard loop.
+- Not judged by ear by the builder: the balance between birds and street is the maker's call. The knobs are at the top of work/geluid.py (STRAAT, VOGELS, KLAP_PLAFOND, DOEL_LUFS) and web/app.js (STRAAT_VOLUME, STRAAT_BIJ_PINTO).

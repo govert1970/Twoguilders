@@ -163,9 +163,18 @@ document.querySelectorAll("#who button").forEach((btn) => {
   });
 });
 
-// ---------- Straatgeluid (Web Audio: naadloze lus en zacht in- en uitfaden, ook op iPhone) ----------
+// ---------- Straatgeluid ----------
+// Eén bestand van anderhalve minuut: vogels die doorlopen, met de straat erdoorheen (work/geluid.py).
+// Het speelt zacht op de achtergrond en begint steeds opnieuw, met een overgang van drie seconden
+// waarin het einde wegzakt en het begin opkomt. Zo hoor je niet waar het opnieuw begint, ook niet op een iPhone.
+// Geluid mag pas starten na een tik van de speler; daarom begint het bij Begin en niet op het startscherm.
+const STRAAT_VOLUME = 0.6;   // gewone sterkte. Het bestand zelf is al zacht afgesteld.
+const STRAAT_BIJ_PINTO = 0.25; // zachter zodra Pinto in beeld is
+const LUS_OVERGANG = 3;      // seconden
+
 let audioCtx = null;
 let ambienceGain = null;
+const ambience = { length: 0, loops: 0 }; // voor het meetkastje (?diag)
 
 const ambienceLoad = fetch("assets/straatgeluid.mp3")
   .then((r) => (r.ok ? r.arrayBuffer() : null))
@@ -176,16 +185,38 @@ async function startAmbience() {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") await audioCtx.resume();
     const data = await ambienceLoad;
-    if (!data) return; // nog geen straatgeluid geüpload: gewoon stil
+    if (!data) return; // geen straatgeluid: gewoon stil
     const buffer = await audioCtx.decodeAudioData(data.slice(0));
-    const src = audioCtx.createBufferSource();
-    src.buffer = buffer;
-    src.loop = true;
+    ambience.length = buffer.duration;
     ambienceGain = audioCtx.createGain();
     ambienceGain.gain.setValueAtTime(0, audioCtx.currentTime);
-    ambienceGain.gain.linearRampToValueAtTime(0.6, audioCtx.currentTime + 4);
-    src.connect(ambienceGain).connect(audioCtx.destination);
-    src.start();
+    ambienceGain.gain.linearRampToValueAtTime(STRAAT_VOLUME, audioCtx.currentTime + 4);
+    ambienceGain.connect(audioCtx.destination);
+
+    // Speel het bestand één keer af vanaf "when"; fade in (behalve de eerste keer) en fade uit aan het eind.
+    const playOnce = (when, first) => {
+      const src = audioCtx.createBufferSource();
+      const fade = audioCtx.createGain();
+      src.buffer = buffer;
+      const end = when + buffer.duration;
+      if (first) fade.gain.setValueAtTime(1, when);
+      else {
+        fade.gain.setValueAtTime(0, when);
+        fade.gain.linearRampToValueAtTime(1, when + LUS_OVERGANG);
+      }
+      fade.gain.setValueAtTime(1, end - LUS_OVERGANG);
+      fade.gain.linearRampToValueAtTime(0, end);
+      src.connect(fade).connect(ambienceGain);
+      src.start(when);
+      ambience.loops++;
+      return end - LUS_OVERGANG; // dan begint de volgende
+    };
+
+    let next = playOnce(audioCtx.currentTime + 0.05, true);
+    // De klok van het geluid staat stil als het spel stilstaat (de gids), dus hierop plannen we.
+    setInterval(() => {
+      if (audioCtx.currentTime > next - 1.5) next = playOnce(next, false);
+    }, 400);
   } catch (e) {
     console.warn("Straatgeluid kon niet starten", e);
   }
@@ -431,7 +462,7 @@ async function play() {
 
   // Pinto verschijnt
   body.classList.add("pinto");
-  ambienceTo(0.25, 2);
+  ambienceTo(STRAAT_BIJ_PINTO, 2);
   await sleep(1200);
   state.met = true;
   await showCard("Daniel Pinto", t.cardText);
