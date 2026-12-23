@@ -51,3 +51,7 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - Add ?diag to the link for a small panel: reduced-motion setting, WebGL, frames per second, whether the street started and whether the portrait draws. It only measures; nothing is sent.
 - In the game (web/index.html) the street always moves, also when the phone has "reduce motion" on: the maker's own iPhone had it on and the street stood still. The maker page (maker.html) still follows that setting. The portrait never looked at it.
 - The portrait falls back to the still image if the phone takes its WebGL context away.
+
+## Figures on a phone, and pausing the street (23 Dec 2026)
+- On a phone held upright only the middle third of the painting shows, and the cart and the maid cross it only now and then. At Begin web/app.js (placeFolk) puts them so that both pass before the camera moves to Pinto: the cart is in view at once and gone after about 10 s, the maid enters after about 5 s and is gone after about 11 s. Wide screens are left alone.
+- While Pinto fills the screen the street stops drawing (window.scene.pause(true)); it has to be switched on again when the street comes back at the end of the scene.
