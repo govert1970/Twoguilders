@@ -70,3 +70,8 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - With ?diag the panel shows how often the help was opened and which question was tapped. Nothing is sent.
 - Voices: every line in `narrator`, `girl`, `first`, `askFather`, `askFrom` and the closing lines needs a recording once the texts are approved.
 - Check with node work/test_opening.js (needs playwright).
+
+## More names, and the Gids button (23 Dec 2026)
+- The maker chose to grow the fixed lists rather than ask AI: 576 names of today now have a counterpart of 1650 (308 for men, 268 for women). A name without counterpart still stays as it is.
+- Spellings that turn one name into another (Anne -> Anna, Sanne -> Sanna) apply to women only (OUD_VROUW): Anne is also a man's name in Friesland.
+- The round "?" button at the top right now carries the word "Gids" ("Guide" in English); the maker found the question mark unclear.

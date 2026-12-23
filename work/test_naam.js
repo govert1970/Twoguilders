@@ -11,7 +11,7 @@ is("man Govert/Dirk", N.maakNaam({ voornaam: "Govert", vader: "Dirk", geslacht: 
 is("vrouw Sanne/Jan", N.maakNaam({ voornaam: "Sanne", vader: "Jan", geslacht: "vrouw" }), { toon: "Sanna Jans", spreek: "Sanna Jans" });
 is("geen vader", N.maakNaam({ voornaam: "Kees", herkomst: "Zwolle", geslacht: "man" }), { toon: "Kees van Zwolle", spreek: "Kees van Zwolle" });
 is("zonder oude vorm", N.maakNaam({ voornaam: "kevin", vader: "Wesley", geslacht: "man" }), { toon: "Kevin Wesleysz", spreek: "Kevin Wesleyszoon" });
-is("alleen voornaam", N.maakNaam({ voornaam: "Noor", geslacht: "vrouw" }), { toon: "Noor", spreek: "Noor" });
+is("alleen voornaam", N.maakNaam({ voornaam: "Yara", geslacht: "vrouw" }), { toon: "Yara", spreek: "Yara" });
 
 // Vadernaam op een s
 is("man vader Klaas", N.maakNaam({ voornaam: "Piet", vader: "Klaas", geslacht: "man" }), { toon: "Piet Claesz", spreek: "Piet Klaaszoon" });
@@ -31,10 +31,25 @@ M("Chris vrouw", { voornaam: "Chris", vader: "Tom", geslacht: "vrouw" }, "Christ
 M("Wim/herkomst", { voornaam: "Wim", herkomst: "Zwolle", geslacht: "man" }, "Willem van Zwolle", "Willem van Zwolle");
 M("Maud alleen", { voornaam: "Maud", geslacht: "vrouw" }, "Machteld", "Machteld");
 M("Phil/Louis", { voornaam: "Phil", vader: "Louis", geslacht: "man" }, "Philips Lodewijcksz", "Filips Lodewijkszoon");
+M("Herman/Bernard", { voornaam: "Herman", vader: "Bernard", geslacht: "man" }, "Harmen Barentsz", "Harmen Barendszoon");
+M("Niels/Arnold", { voornaam: "Niels", vader: "Arnold", geslacht: "man" }, "Cornelis Arentsz", "Cornelis Arendszoon");
+M("Koen/Jurgen", { voornaam: "Koen", vader: "Jurgen", geslacht: "man" }, "Coen Jurriaensz", "Koen Jurriaanszoon");
+M("Dennis/Marcel", { voornaam: "Dennis", vader: "Marcel", geslacht: "man" }, "Denijs Marcelisz", "Denijs Marceliszoon");
+M("Tim/Guus", { voornaam: "Tim", vader: "Guus", geslacht: "man" }, "Timotheus Augustijnsz", "Timotheus Augustijnszoon");
+M("Marieke/Herman", { voornaam: "Marieke", vader: "Herman", geslacht: "vrouw" }, "Marritje Harmens", "Marritje Harmens");
+M("Nicole/Koen", { voornaam: "Nicole", vader: "Koen", geslacht: "vrouw" }, "Claesje Coens", "Klaasje Koens");
+M("Femke/Wim", { voornaam: "Femke", vader: "Wim", geslacht: "vrouw" }, "Femmetje Willems", "Femmetje Willems");
+M("Jenny/herkomst", { voornaam: "Jenny", herkomst: "Zwolle", geslacht: "vrouw" }, "Jannetje van Zwolle", "Jannetje van Zwolle");
+M("Martine alleen", { voornaam: "Martine", geslacht: "vrouw" }, "Maertje", "Maartje");
+// Anne is in Friesland ook een mannennaam: bij een man blijft hij staan
+M("Anne als man", { voornaam: "Anne", vader: "Jan", geslacht: "man" }, "Anne Jansz", "Anne Janszoon");
+M("Anne als vrouw", { voornaam: "Anne", vader: "Jan", geslacht: "vrouw" }, "Anna Jans", "Anna Jans");
+M("Ben blijft", { voornaam: "Ben", vader: "Jan", geslacht: "man" }, "Ben Jansz", "Ben Janszoon");
 // Deze blijven zoals ze zijn
 M("Kees blijft", { voornaam: "Kees", vader: "Jaap", geslacht: "man" }, "Kees Jaapsz", "Kees Jaapszoon");
 M("Kevin blijft", { voornaam: "Kevin", vader: "Wesley", geslacht: "man" }, "Kevin Wesleysz", "Kevin Wesleyszoon");
-M("Noor blijft", { voornaam: "Noor", geslacht: "vrouw" }, "Noor", "Noor");
+M("Yara blijft", { voornaam: "Yara", geslacht: "vrouw" }, "Yara", "Yara");
+M("Noor", { voornaam: "Noor", geslacht: "vrouw" }, "Leonora", "Leonora");
 M("Govert blijft", { voornaam: "Govert", vader: "Dirk", geslacht: "man" }, "Govert Dircksz", "Govert Dirkszoon");
 // Een mannennaam bij een vrouw (of andersom) wordt niet vertaald
 M("Mike als vrouw", { voornaam: "Mike", vader: "Jan", geslacht: "vrouw" }, "Mike Jans", "Mike Jans");
