@@ -31,7 +31,12 @@
     <button data-lang="nl" role="radio" aria-checked="true">Nederlands</button>
     <button data-lang="en" role="radio" aria-checked="false">English</button>
   </div>
-  <button id="begin">Begin</button>
+  <div id="who" role="radiogroup" aria-labelledby="who-label">
+    <span id="who-label">Ik kom aan als</span>
+    <button data-who="man" role="radio" aria-checked="false">man</button>
+    <button data-who="vrouw" role="radio" aria-checked="false">vrouw</button>
+  </div>
+  <button id="begin" disabled>Begin</button>
   <p class="hint" id="hint">Zet je geluid aan</p>
 </div>
 
@@ -41,10 +46,27 @@
 
 <div id="subtitle"><span class="name"></span><span class="line"></span></div>
 
+<!-- De naam van de speler in 1650 -->
+<div id="playername">
+  <span id="name-text"></span>
+  <button id="name-edit" type="button">Wijzig</button>
+  <form id="name-form" autocomplete="off">
+    <input id="name-input" type="text" maxlength="60" autocapitalize="words" autocorrect="off" spellcheck="false" aria-label="Je naam">
+    <button type="submit">OK</button>
+  </form>
+</div>
+
+<!-- Antwoord van de speler. VOORLOPIG getypt; in stap 3 komt hier de microfoon bij. -->
+<form id="answer" autocomplete="off">
+  <input id="answer-input" type="text" maxlength="120" autocorrect="off" spellcheck="false" aria-label="Je antwoord">
+  <button type="submit" aria-label="Verstuur">&#10148;</button>
+</form>
+
 <button id="again">Opnieuw</button>
 
 <script src="assets.js"></script>
 <script src="scene.js"></script>
+<script src="naam.js"></script>
 <script src="app.js"></script>
 <script src="portrait.js"></script>
 </body>
