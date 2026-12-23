@@ -184,8 +184,43 @@ const STRAAT_VOLUME = 0.6;   // gewone sterkte. Het bestand zelf is al zacht afg
 const STRAAT_BIJ_PINTO = 0;  // stil zodra Pinto in beeld is: bij een lang gesprek ga je anders horen dat het geluid zich herhaalt
 const LUS_OVERGANG = 3;      // seconden
 
+// Openingsmuziek: klinkt vanaf de tik op Begin, tijdens de aankomst, en sterft weg onder de verteller.
+// De straat komt op terwijl de muziek zakt. Samen duurt de muziek ongeveer tien seconden.
+const MUZIEK_VOLUME = 0.4;         // het bestand zelf is luid opgenomen
+const MUZIEK_VOL_TOT = 4;          // seconden op volle sterkte
+const MUZIEK_ONDER_STEM = 0.3;     // deel van de sterkte zodra de verteller begint (na 5 s)
+const MUZIEK_WEG_NA = 10;          // seconden tot de muziek helemaal weg is
+const STRAAT_KOMT_OP = [3, 9];     // de straat komt op tussen deze seconden
+
 let audioCtx = null;
 let ambienceGain = null;
+const music = { played: false };   // voor het meetkastje (?diag)
+const musicLoad = fetch("assets/openingsmuziek.mp3")
+  .then((r) => (r.ok ? r.arrayBuffer() : null))
+  .catch(() => null);
+
+async function startMusic() {
+  try {
+    const data = await musicLoad;
+    if (!data || !audioCtx) return false;
+    const buffer = await audioCtx.decodeAudioData(data.slice(0));
+    const src = audioCtx.createBufferSource();
+    const gain = audioCtx.createGain();
+    const t0 = audioCtx.currentTime + 0.05;
+    gain.gain.setValueAtTime(MUZIEK_VOLUME, t0);
+    gain.gain.setValueAtTime(MUZIEK_VOLUME, t0 + MUZIEK_VOL_TOT);
+    gain.gain.linearRampToValueAtTime(MUZIEK_VOLUME * MUZIEK_ONDER_STEM, t0 + MUZIEK_VOL_TOT + 1);
+    gain.gain.linearRampToValueAtTime(0, t0 + MUZIEK_WEG_NA);
+    src.buffer = buffer;
+    src.connect(gain).connect(audioCtx.destination);
+    src.start(t0);
+    src.stop(t0 + MUZIEK_WEG_NA + 0.1);
+    music.played = true;
+    return true;
+  } catch (e) {
+    return false; // geen muziek: dan begint de straat gewoon meteen
+  }
+}
 const ambience = { length: 0, loops: 0 }; // voor het meetkastje (?diag)
 
 const ambienceLoad = fetch("assets/straatgeluid.mp3")
@@ -197,13 +232,19 @@ async function startAmbience() {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") await audioCtx.resume();
     loadVoices(); // de stem wacht niet op het straatgeluid
+    const begin = audioCtx.currentTime;
+    const metMuziek = await startMusic();
     const data = await ambienceLoad;
     if (!data) return; // geen straatgeluid: gewoon stil
     const buffer = await audioCtx.decodeAudioData(data.slice(0));
     ambience.length = buffer.duration;
     ambienceGain = audioCtx.createGain();
-    ambienceGain.gain.setValueAtTime(0, audioCtx.currentTime);
-    ambienceGain.gain.linearRampToValueAtTime(STRAAT_VOLUME, audioCtx.currentTime + 4);
+    // Met muziek wacht de straat even en komt dan op; zonder muziek komt hij meteen op, zoals voorheen.
+    const [op, vol] = metMuziek ? STRAAT_KOMT_OP : [0, 4];
+    const nu = audioCtx.currentTime;
+    ambienceGain.gain.setValueAtTime(0, nu);
+    ambienceGain.gain.setValueAtTime(0, Math.max(nu, begin + op));
+    ambienceGain.gain.linearRampToValueAtTime(STRAAT_VOLUME, Math.max(nu + 0.5, begin + vol));
     ambienceGain.connect(audioCtx.destination);
 
     // Speel het bestand één keer af vanaf "when"; fade in (behalve de eerste keer) en fade uit aan het eind.

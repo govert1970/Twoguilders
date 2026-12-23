@@ -108,3 +108,10 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - The maker recorded the two lines of the girl with the bucket (work/geluid/meisje_opening.mp3); work/stem.py cuts them into web/assets/stem/meisje_nl_1.mp3 and _2.mp3. With this every Dutch line in the demo has a voice: narrator (5), girl (2), Pinto (6).
 - Her recording is the quietest of the three (-21 LUFS against -19.5 for the narrator and -17 for Pinto). The levels were left as recorded; the maker judges by ear.
 - An earlier upload for her held a different, grumbling text without Pinto in it; the maker withdrew it and it was not used.
+
+## Opening music (23 Dec 2026)
+- The maker supplied a 60 s piece ("Chamber at the Prinsengracht", work/geluid/muziek_prinsengracht.mp3) and suggested using the first 10 s at the start of the game. work/muziek.py cuts the first 12 s into web/assets/openingsmuziek.mp3.
+- It starts at the tap on Begin (a browser allows no sound before a tap), plays at full strength for 4 s under the place-and-date card, drops to 30% as the narrator starts at about 5 s, and is gone at 10 s. The street sound waits and rises between 3 and 9 s. All knobs are MUZIEK_* and STRAAT_KOMT_OP in web/app.js.
+- The file is loud (-12.6 LUFS), so it plays at 0.4. Nobody has judged the balance by ear yet.
+- If the music file fails to load, the street starts at once as before.
+- The other 50 s of the piece are unused.
