@@ -17,9 +17,14 @@ const TEXT = {
     edit: "Wijzig",
     place: "Breestraat, Amsterdam<br>maandag 25 april 1650",
     // Context vooraf (inhoudsthread, 23 dec): een testspeler wist niet wie Pinto was.
+    // De vijf zinnen van de verteller zijn door Govert ingesproken (web/assets/stem/verteller_nl_*.mp3).
+    // De tekst moet woord voor woord gelijk zijn aan de opname.
     narrator: [
-      "Je hebt twee gulden op zak, genoeg voor ongeveer een week. Je kent hier niemand.",
+      "Je bent in Amsterdam, in het jaar 1650.",
+      "Je hebt twee gulden op zak, genoeg voor ongeveer een week.",
+      "Je kent hier niemand, en niemand mag merken dat je uit een andere tijd komt.",
       "Zoek voor vanavond werk en een bed.",
+      "Weet je iets niet? Tik dan rechtsboven. De tijd staat dan stil.",
     ],
     girlName: "Meisje met emmer",
     girl: [
@@ -52,8 +57,11 @@ const TEXT = {
     edit: "Change",
     place: "Breestraat, Amsterdam<br>Monday 25 April 1650",
     narrator: [
-      "You have two guilders in your pocket, enough for about a week. You know nobody here.",
+      "You are in Amsterdam, in the year 1650.",
+      "You have two guilders in your pocket, enough for about a week.",
+      "You know nobody here, and nobody must notice that you come from another time.",
       "Find work and a bed for tonight.",
+      "Not sure about something? Tap the top right. Time then stands still.",
     ],
     girlName: "Girl with bucket",
     girl: [
@@ -108,6 +116,7 @@ let skipZoom = false;
 document.addEventListener("click", (e) => {
   if (!clock.skippable || clock.paused || e.target.closest("button, form, #help")) return;
   skipZoom = true;
+  stopVoice(); // de zin die klinkt mag de volgende niet overlappen
   [...clock.waits].forEach((w) => w.done());
 });
 const body = document.body;
@@ -226,8 +235,8 @@ async function startAmbience() {
   }
 }
 
-// ---------- De stem van Pinto ----------
-// De vaste zinnen zijn vooraf opgenomen (work/stem.py knipt ze uit één opname van de maker).
+// ---------- De stemmen van Pinto en de verteller ----------
+// De vaste zinnen zijn vooraf opgenomen (work/stem.py knipt ze uit de opnamen van de maker).
 // Alleen in het Nederlands; in het Engels is er nog geen stem en blijft het bij ondertitels.
 const VOICE = {
   nl: {
@@ -237,25 +246,55 @@ const VOICE = {
     nameLine: "pinto_nl_naam",
     closingMan: "pinto_nl_slot_man",
     closingVrouw: "pinto_nl_slot_vrouw",
+    narrator1: "verteller_nl_1",
+    narrator2: "verteller_nl_2",
+    narrator3: "verteller_nl_3",
+    narrator4: "verteller_nl_4",
+    narrator5: "verteller_nl_5",
   },
 };
 const STEM_VOLUME = 1.0;
 const voiceBuffers = {};
 
-// Haalt de zinnen op zodra het geluid mag starten (na de tik op Begin).
+// De bestanden worden al opgehaald bij het openen van de pagina, zodat de eerste zin van de verteller
+// niet op het netwerk hoeft te wachten. Omzetten naar geluid kan pas na de tik op Begin.
+const voiceFiles = {};
+for (const [lang, files] of Object.entries(VOICE)) {
+  for (const [key, file] of Object.entries(files)) {
+    voiceFiles[lang + ":" + key] = fetch("assets/stem/" + file + ".mp3")
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
+  }
+}
+
 async function loadVoices() {
   const files = VOICE[state.lang];
   if (!files || !audioCtx) return;
-  await Promise.all(Object.entries(files).map(async ([key, file]) => {
+  await Promise.all(Object.keys(files).map(async (key) => {
     try {
-      const r = await fetch("assets/stem/" + file + ".mp3");
-      if (r.ok) voiceBuffers[key] = await audioCtx.decodeAudioData(await r.arrayBuffer());
+      const data = await voiceFiles[state.lang + ":" + key];
+      if (data) voiceBuffers[key] = await audioCtx.decodeAudioData(data.slice(0));
     } catch (e) { /* geen stem voor deze zin: dan alleen de ondertitel */ }
   }));
 }
 
+// De zin die nu klinkt. Een nieuwe zin, of een tik om door te gaan, kapt hem zacht af:
+// twee stemmen door elkaar is erger dan een afgebroken zin.
+let voiceNow = null;
+function stopVoice() {
+  if (!voiceNow || !audioCtx) return;
+  const { src, gain } = voiceNow;
+  voiceNow = null;
+  try {
+    gain.gain.setValueAtTime(gain.gain.value, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.08);
+    src.stop(audioCtx.currentTime + 0.1);
+  } catch (e) { /* was al afgelopen */ }
+}
+
 // Speelt een opgenomen zin af. Geeft de lengte in seconden terug, of 0 als er geen opname is.
 function speak(key) {
+  stopVoice();
   const buffer = key && voiceBuffers[key];
   if (!buffer || !audioCtx) return 0;
   const src = audioCtx.createBufferSource();
@@ -264,6 +303,7 @@ function speak(key) {
   src.buffer = buffer;
   src.connect(gain).connect(audioCtx.destination);
   src.start();
+  voiceNow = { src, gain };
   return buffer.duration;
 }
 
@@ -495,7 +535,7 @@ async function play() {
   await sleep(900);
 
   // Verteller: wat heb je, en wat zoek je?
-  for (const line of t.narrator) await say("", line, { narrator: true });
+  for (const [i, line] of t.narrator.entries()) await say("", line, { narrator: true, voice: "narrator" + (i + 1) });
 
   // Het meisje met de emmer noemt Pinto voordat je hem ziet
   await say(t.girlName, t.girl[0]);
