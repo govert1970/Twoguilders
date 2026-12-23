@@ -113,13 +113,15 @@
   // Eerste antwoord op "Hoe heet je, en van wie ben je er een?"
   // Pinto vroeg zelf naar de vader, dus een tweede naam in het antwoord is de vader:
   //   "Ik heet Govert, mijn vader heet Dirk"  "Govert, van Dirk"  "Govert van Dirk"  "Govert en Dirk"  "Govert Dirk"
-  function leesAntwoord(tekst) {
+  // vroegNaarVader: zat de vraag naar de vader al in Pinto's vraag? Zo niet, dan telt een losse
+  // tweede naam ("Govert Dirk") niet als vader, want dat is dan eerder een achternaam.
+  function leesAntwoord(tekst, vroegNaarVader = true) {
     let vader = leesVaderUitZin(tekst);
     let voornaam =
       na(tekst, new RegExp("\\b(?:ik\\s+heet|ik\\s+ben|naam\\s+is|noemen\\s+me|noem\\s+me|my\\s+name\\s+is|name\\s+is|i\\s+am|i'm|call\\s+me)\\s+" + N, "iu")) ||
       eersteNaam(tekst);
 
-    if (!vader && voornaam) {
+    if (!vader && voornaam && vroegNaarVader) {
       // Wat staat er na de voornaam?
       const rest = tekst.slice(tekst.toLocaleLowerCase("nl").indexOf(voornaam.toLocaleLowerCase("nl")) + voornaam.length);
       const w = woorden(rest);

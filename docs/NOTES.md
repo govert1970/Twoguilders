@@ -38,7 +38,7 @@ Goal: a history game built step by step from paintings that stay paintings but f
 
 ## The player's name of 1650 (23 Dec 2026)
 - Start screen asks "Ik kom aan als man / vrouw"; Begin stays grey until one is chosen.
-- Pinto's first line is fixed: "Jou ken ik niet. Hoe heet je, en van wie ben je er een?" No father named: he asks "En je vader?" once, then where the player comes from.
+- Pinto asks two plain questions (changed by the maker on 23 Dec, the first version asked both at once and felt clumsy): "Jou ken ik niet. Hoe heet je?" and then "En hoe heet je vader?" No father: he asks where the player comes from.
 - web/naam.js builds the name with fixed rules, not with AI: man = first name + father + sz (Govert Dircksz), woman = first name + father + s (Sanna Jans), no father = first name + van + place. Old spellings come from the short list OUD at the top; a name that is not in it stays as it is. Each name has two forms: `toon` for the screen (Dircksz) and `spreek` for the voice (Dirkszoon).
 - The name shows large with a small "Wijzig" button; an edited name applies at once. It lives only in `state` in the tab and is gone after "Opnieuw".
 - For now the player types. Reading the typed answer (leesAntwoord, leesVader, leesHerkomst in naam.js) is a stopgap: from step 3 Claude reads the spoken answer and naam.js keeps building the name.

@@ -51,7 +51,20 @@ A("van Dirk, ik heet Govert", "Govert", "Dirk");
 A("My name is John, my father was William", "John", "William");
 A("I'm Mary, daughter of Thomas", "Mary", "Thomas");
 
-// "En je vader?"
+// Eerste antwoord als Pinto alleen naar de naam vroeg: een tweede naam is dan geen vader
+const B = (t, v, f) => is("alleen naam gevraagd: " + t, N.leesAntwoord(t, false), { voornaam: v, vader: f });
+B("Govert", "Govert", null);
+B("Ik heet Govert", "Govert", null);
+B("Govert Dirk", "Govert", null);
+B("Govert van Sandwijk", "Govert", null);
+B("Govert van Dirk", "Govert", null);
+B("Ik heet Govert, mijn vader heet Dirk", "Govert", "Dirk");
+B("Sanne, dochter van Jan", "Sanne", "Jan");
+
+// "En hoe heet je vader?"
+is("vader: mijn vader heet Dirk", N.leesVader("Mijn vader heet Dirk"), "Dirk");
+is("vader: Dirk van Sandwijk", N.leesVader("Dirk van Sandwijk"), "Dirk");
+is("vader: dirk", N.leesVader("dirk"), "dirk");
 is("vader: Dirk", N.leesVader("Dirk"), "Dirk");
 is("vader: hij heet Dirk", N.leesVader("Hij heet Dirk"), "Dirk");
 is("vader: dood maar heette", N.leesVader("Hij is dood, hij heette Jan"), "Jan");
