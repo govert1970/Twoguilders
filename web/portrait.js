@@ -9,19 +9,51 @@
   const img = document.querySelector("#pinto img");
   if (!img) return;
 
-  // Knipperen gebeurt met een tweede versie van hetzelfde schilderij, met gesloten ogen.
-  // (Twee pogingen om het ooglid met code te tekenen zagen er niet goed uit.)
-  // Het tweede schilderij is door de maker in ChatGPT gemaakt en daarna op het eerste gelegd en op kleur
-  // gebracht (work/ogen_dicht.py). Rond de ogen schuift het gesloten beeld van boven naar beneden over het
-  // open beeld. Staat hier geen bestand, dan knippert hij niet.
-  const CLOSED_EYES = "assets/portret_pinto_ogen_dicht.webp";
+  // ====================================================================================
+  // STANDAARD: zo leeft elk portret, tenzij een persoon iets anders nodig heeft.
+  // Deze getallen zijn met de maker uitgeprobeerd op het portret van Pinto (december 2026).
+  // Het recept en de grenzen staan in docs/RECEPT_PORTRET.md.
+  // ====================================================================================
+  const STANDAARD = {
+    ademSterkte: 0.0105,    // hoe ver borst en schouders bewegen. 0,009 is te weinig, 0,017 te veel.
+    ademTempo: 1.35,        // 1,35 = ongeveer 4,6 seconden per ademhaling. Hoger = sneller.
+    hoofdBeweging: 0.0011,  // heel trage, kleine beweging van het hoofd
+    lichtSterkte: 0.17,     // de warme lichtvlek op het gezicht
+    lichtBijSpreken: 0.10,  // zoveel sterker wordt het licht als hij spreekt
+    knipperNaMinstens: 3,   // seconden tussen twee knippers: minstens...
+    knipperNaHoogstens: 7,  // ...en hoogstens
+    knipperDicht: 0.14,     // seconden om het oog te sluiten
+    knipperHoud: 0.05,      // seconden dicht
+    knipperOpen: 0.24,      // seconden om het oog te openen (samen ruim 0,4 s; 0,22 s was te snel)
+    dubbelKnipper: 0.1,     // kans op een tweede knipper kort na de eerste (0,1 = een op de tien)
+  };
 
-  // Plek van de ogen in het schilderij, als deel van breedte en hoogte (0 tot 1).
-  // cx, cy = midden van de oogopening; rx, ry = halve breedte en halve hoogte ervan.
-  const EYES = [
-    { cx: 0.4010, cy: 0.2503, rx: 0.0275, ry: 0.0068 }, // zijn rechteroog (links in beeld)
-    { cx: 0.5000, cy: 0.2365, rx: 0.0300, ry: 0.0076 }, // zijn linkeroog
-  ];
+  // ====================================================================================
+  // DIT PORTRET: wat bij dit ene schilderij hoort.
+  // ====================================================================================
+  const PORTRET = {
+    // Hetzelfde schilderij met gesloten ogen, uitgelijnd met work/ogen_dicht.py.
+    // Staat hier geen bestand, dan knippert hij niet.
+    ogenDicht: "assets/portret_pinto_ogen_dicht.webp",
+    // Plek van de ogen, als deel van breedte en hoogte (0 tot 1).
+    // cx, cy = midden van de oogopening; rx, ry = halve breedte en halve hoogte ervan.
+    ogen: [
+      { cx: 0.4010, cy: 0.2503, rx: 0.0275, ry: 0.0068 }, // zijn rechteroog (links in beeld)
+      { cx: 0.5000, cy: 0.2365, rx: 0.0300, ry: 0.0076 }, // zijn linkeroog
+    ],
+    // Waar het licht op valt: het midden van het gezicht.
+    licht: { x: 0.40, y: 0.22 },
+    // Waar het lijf ademt, van boven naar beneden (0 = bovenrand, 1 = onderrand van het schilderij):
+    // de beweging begint bij de kraag, is vol bij de borst en neemt weer af bij de hand.
+    lijf: { kraag: 0.28, borst: 0.50, handVan: 0.62, handTot: 0.86, midden: 0.52 },
+    // Karakter: alleen invullen wat afwijkt van STANDAARD.
+    // Bijvoorbeeld een zenuwachtig type: { ademTempo: 1.9, knipperNaMinstens: 1.5, knipperNaHoogstens: 4 }
+    karakter: {},
+  };
+
+  const P = { ...STANDAARD, ...PORTRET.karakter };
+  const CLOSED_EYES = PORTRET.ogenDicht;
+  const EYES = PORTRET.ogen;
 
   const VERT = `
     attribute vec2 p;
@@ -37,6 +69,10 @@
     uniform sampler2D tex;
     uniform sampler2D tex2;  // hetzelfde schilderij met gesloten ogen, als dat er is
     uniform float closed;    // 1 = er is een schilderij met gesloten ogen
+    uniform float ademSterkte, ademTempo, hoofdBeweging, lichtSterkte, lichtBijSpreken;
+    uniform vec2 lichtPlek;
+    uniform vec4 lijf;       // kraag, borst, handVan, handTot
+    uniform float lijfMidden;
     uniform float t;        // tijd in seconden
     uniform float blink;    // 0 = open, 1 = dicht
     uniform float speak;    // 0 tot 1: hij spreekt
@@ -57,16 +93,16 @@
       vec2 q = uv;
 
       // 1. Ademen: borst en schouders rijzen en dalen. Het hoofd beweegt nauwelijks mee.
-      float breath = sin(t * 1.35) * 0.5 + 0.5;            // ongeveer 4,6 seconden per ademhaling
+      float breath = sin(t * ademTempo) * 0.5 + 0.5;
       breath = breath * breath * (3.0 - 2.0 * breath);
       // Het meest bij borst en schouders; de hand op de tabak blijft vrijwel stil liggen.
-      float body = smoothstep(0.28, 0.50, q.y) * (1.0 - 0.85 * smoothstep(0.62, 0.86, q.y));
-      q.y += (0.0018 + 0.0105 * body) * (breath - 0.5);
-      q.x = 0.52 + (q.x - 0.52) * (1.0 - 0.0090 * body * (breath - 0.5));
-      // Als hij spreekt: een heel kleine beweging van het hoofd.
+      float body = smoothstep(lijf.x, lijf.y, q.y) * (1.0 - 0.85 * smoothstep(lijf.z, lijf.w, q.y));
+      q.y += ademSterkte * (0.1714 + body) * (breath - 0.5);
+      q.x = lijfMidden + (q.x - lijfMidden) * (1.0 - ademSterkte * 0.857 * body * (breath - 0.5));
       // Zijn hoofd is nooit helemaal stil: een heel trage, kleine beweging, ook als hij zwijgt.
-      q.x += 0.0011 * sin(t * 0.43) * (1.0 - body);
-      q.y += 0.0007 * sin(t * 0.31 + 2.0) * (1.0 - body);
+      q.x += hoofdBeweging * sin(t * 0.43) * (1.0 - body);
+      q.y += hoofdBeweging * 0.636 * sin(t * 0.31 + 2.0) * (1.0 - body);
+      // Als hij spreekt: daarbovenop een iets snellere, kleine beweging.
       q.x += speak * 0.0012 * sin(t * 2.3) * (1.0 - body);
       q.y += speak * 0.0010 * sin(t * 3.1 + 1.0) * (1.0 - body);
 
@@ -78,11 +114,11 @@
       }
 
       // 2. Lichtspel: een warme lichtvlek die langzaam schuift en zacht flakkert.
-      vec2 lp = vec2(0.40 + 0.08 * sin(t * 0.37), 0.22 + 0.04 * sin(t * 0.29 + 2.0));
+      vec2 lp = lichtPlek + vec2(0.08 * sin(t * 0.37), 0.04 * sin(t * 0.29 + 2.0));
       vec2 d = (uv - lp) * vec2(1.0, 1.33);
       float spot = exp(-dot(d, d) / 0.060);
       float flick = 0.55 + 0.25 * sin(t * 0.7) + 0.12 * sin(t * 1.9 + 1.3) + 0.08 * sin(t * 4.3);
-      float light = spot * (0.17 * flick + 0.10 * speak);
+      float light = spot * (lichtSterkte * flick + lichtBijSpreken * speak);
       c *= 1.0 + light * vec3(1.15, 1.0, 0.78);
       // Het hele doek ademt ook een fractie mee in helderheid.
       c *= 0.985 + 0.02 * sin(t * 0.37) + 0.015 * (breath - 0.5);
@@ -134,6 +170,12 @@
     gl.uniform1i(U("tex"), 0);
     gl.uniform1i(U("tex2"), 1);
     gl.uniform1f(U("closed"), 0);
+    for (const naam of ["ademSterkte", "ademTempo", "hoofdBeweging", "lichtSterkte", "lichtBijSpreken"]) {
+      gl.uniform1f(U(naam), P[naam]);
+    }
+    gl.uniform2f(U("lichtPlek"), PORTRET.licht.x, PORTRET.licht.y);
+    gl.uniform4f(U("lijf"), PORTRET.lijf.kraag, PORTRET.lijf.borst, PORTRET.lijf.handVan, PORTRET.lijf.handTot);
+    gl.uniform1f(U("lijfMidden"), PORTRET.lijf.midden);
     if (CLOSED_EYES) {
       const shut = new Image();
       shut.onload = () => {
@@ -158,9 +200,8 @@
     img.style.display = "none";
     document.body.classList.add("live-portrait");
 
-    // Knipperen: om de 3 tot 7 seconden, een enkele keer twee keer na elkaar.
-    // Een knipper duurt ruim 0,4 seconde: rustig dicht, heel even dicht, iets trager weer open.
-    const CLOSE = 0.14, HOLD = 0.05, OPEN = 0.24;
+    // Knipperen: rustig dicht, heel even dicht, iets trager weer open. De tijden staan in STANDAARD.
+    const CLOSE = P.knipperDicht, HOLD = P.knipperHoud, OPEN = P.knipperOpen;
     const ease = (x) => x * x * (3 - 2 * x);
     let blinkStart = -1;
     let nextBlink = 2.5;
@@ -172,7 +213,9 @@
       const d = now - blinkStart;
       if (d >= CLOSE + HOLD + OPEN) {
         blinkStart = -1;
-        nextBlink = now + (Math.random() < 0.1 ? 0.45 : 3 + Math.random() * 4);
+        nextBlink = now + (Math.random() < P.dubbelKnipper
+          ? 0.45
+          : P.knipperNaMinstens + Math.random() * (P.knipperNaHoogstens - P.knipperNaMinstens));
         return 0;
       }
       if (d < CLOSE) return ease(d / CLOSE);
