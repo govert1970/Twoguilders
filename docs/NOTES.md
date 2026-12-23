@@ -60,3 +60,13 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - Switching language made the start screen jump: every button and label now takes the width of the longest language (lockSizes in web/app.js).
 - She watched the moving figures and forgot to read. Subtitle words now come in one by one (150 ms apart) and a soft dark shade rises at the bottom while a line shows. On a phone the maid now crosses in the first seconds, so the picture is calm when the narrator's line comes.
 - The blink looked creepy: the shadow above the eye moved along with the eyelid. A second attempt in code (a painted eyelid) looked like a flat brown patch. Blinking is OFF now. The way back in is a second version of the same painting with closed eyes: set CLOSED_EYES in web/portrait.js and the portrait blends it in around the eyes, wiping from the top. That path was tested with a coloured stand-in image, not with a real closed-eyes painting.
+
+## Context at the start, and the help button (23 Dec 2026)
+- An outside tester did not know who Pinto was. Now the narrator says what you have and what you need, the girl with the bucket names Pinto before you see him, and a name card shows for four seconds when he appears. Texts come from the content thread (opening.md, rules v0.11).
+- The girl with the bucket now starts at the far left of her path, so on a phone she walks through the picture while she speaks (about 15 s after Begin). This replaces the earlier timing.
+- Tapping the picture during the opening goes to the next line.
+- The "?" (web/help.js) is always there during play. It stops the game clock (pauseGame in web/app.js), the street, the sound and Pinto's slow camera move. The answers are fixed texts, so they cost nothing. Everything timed in the scene must use sleep() from app.js, not setTimeout, or it will run on behind the panel. In step 3 the microphone and the silence timer must listen to clock.paused as well.
+- The demo now ends with Pinto's fixed closing line (he gives you work), because the opening promises work. When the free conversation comes (step 3), that line moves to the end of it.
+- With ?diag the panel shows how often the help was opened and which question was tapped. Nothing is sent.
+- Voices: every line in `narrator`, `girl`, `first`, `askFather`, `askFrom` and the closing lines needs a recording once the texts are approved.
+- Check with node work/test_opening.js (needs playwright).
