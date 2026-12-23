@@ -159,8 +159,21 @@
       return 1 - ease((d - CLOSE - HOLD) / OPEN);
     };
 
+    // Als de telefoon de tekenlaag afpakt (te weinig geheugen), komt het stille portret terug.
+    let lost = false;
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      lost = true;
+      canvas.style.display = "none";
+      img.style.display = "";
+      document.body.classList.remove("live-portrait");
+    });
+
     let speak = 0;
+    let frames = 0;
     function draw(now) {
+      if (lost) return;
+      frames++;
       const target = document.body.classList.contains("speaking") ? 1 : 0;
       speak += (target - speak) * 0.04;
       gl.uniform1f(uT, now);
@@ -182,6 +195,7 @@
     window.pintoPortrait = {
       setBlink: (v) => { forced = v; },
       renderAt: (seconds) => { manual = true; draw(seconds); },
+      status: () => ({ frames, lost }),
     };
   }
 
