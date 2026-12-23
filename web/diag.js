@@ -30,10 +30,13 @@
   let ticks = 0, fps = 0;
   (function tick() { ticks++; requestAnimationFrame(tick); })();
 
-  let prevFrames = 0;
+  let prevFrames = 0, prevStreet = 0;
   setInterval(() => {
     fps = ticks; ticks = 0;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const st = window.scene && window.scene.stat ? window.scene.stat() : null;
+    const streetMoves = st ? st.frames - prevStreet : 0;
+    if (st) prevStreet = st.frames;
     const p = window.pintoPortrait ? window.pintoPortrait.status() : null;
     const pintoMoves = p ? p.frames - prevFrames : 0;
     if (p) prevFrames = p.frames;
@@ -44,7 +47,10 @@
       "verminder beweging: " + (reduce ? "AAN" : "uit"),
       "webgl: " + (gl1 ? "ja" : "NEE") + " / webgl2: " + (gl2 ? "ja" : "NEE"),
       "beeldjes per seconde: " + fps,
-      "straat: " + street + (streetLost ? ", TEKENLAAG KWIJT" : "") + (street === "gestart" && reduce ? ", beweegt ondanks 'verminder beweging'" : ""),
+      "straat: " + street + (streetLost ? ", TEKENLAAG KWIJT" : "") +
+        (st ? (streetMoves ? ", tekent (" + streetMoves + "/s)" : ", TEKENT NIET") +
+              (st.run ? "" : " [beweging uit]") + (st.vis ? "" : " [niet in beeld]") + (st.pace ? " [traag]" : "") : ""),
+      "versie: 23 dec c",
       "pinto: " + (p ? (p.lost ? "TEKENLAAG KWIJT" : document.body.classList.contains("pinto") ? (pintoMoves ? "beweegt (" + pintoMoves + "/s)" : "STAAT STIL") : "wacht tot hij in beeld is") : "levend portret NIET gestart"),
       lastError ? "fout: " + lastError : "fout: geen",
     ].join("\n");

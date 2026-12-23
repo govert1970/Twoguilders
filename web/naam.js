@@ -3,23 +3,123 @@
 //   man,   Govert, vader Dirk  ->  Govert Dircksz   (uitgesproken: Govert Dirkszoon)
 //   vrouw, Sanne,  vader Jan   ->  Sanna Jans
 //   geen vader, wel herkomst   ->  Kees van Zwolle
-// Een voornaam zonder oude vorm blijft zoals hij is. Er wordt nooit iets grappigs van een naam gemaakt.
+//   Mike, vader John           ->  Michiel Jansz    (een naam van nu krijgt zijn tegenhanger van toen)
+// Een voornaam zonder tegenhanger en zonder oude vorm blijft zoals hij is.
+// Er wordt nooit iets grappigs van een naam gemaakt.
 // Dit bestand rekent alleen; het bewaart niets.
 
 (function (root) {
-  // Oude schrijfwijzen. Alleen namen waarvan de vorm van 1650 vaststaat; al het andere blijft ongewijzigd.
+  // ---------- Lijst 1: tegenhangers ----------
+  // Namen en roepnamen van nu met een duidelijke tegenhanger in het Amsterdam van 1650.
+  // Links hoe spelers het typen (meerdere namen, gescheiden door een spatie), rechts de naam van toen
+  // in de spelling van nu. Alleen duidelijke gevallen: bij twijfel blijft een naam zoals hij is.
+  // Oude Hollandse roepnamen die toen ook bestonden (Kees, Jaap, Piet, Hein, Griet) blijven staan.
+  const lijst = (regels) => {
+    const uit = {};
+    for (const [van, naar] of regels) for (const n of van.split(" ")) uit[n] = naar;
+    return uit;
+  };
+
+  const TEGENHANGER_MAN = lijst([
+    ["mike michael mick michel mikael miguel michele", "Michiel"],
+    ["john johnny jon johan jean juan sean shaun", "Jan"],
+    ["peter pete pierre pedro petrus", "Pieter"],
+    ["bill billy will william willy wil wim liam guillaume", "Willem"],
+    ["nick niek nico nicky", "Klaas"],
+    ["nicolas nicholas nikolaas", "Nicolaas"],
+    ["tom tommy thom", "Thomas"],
+    ["rob robbie bob bobby robert roberto", "Robbert"],
+    ["derek derk dick", "Dirk"],
+    ["henk henry henri harry hank heinrich enrique", "Hendrik"],
+    ["fred freddy freek frits frederic frederick", "Frederik"],
+    ["jack jacques james jim jimmy jake jakob jaco", "Jacob"],
+    ["charles charlie carl karl carlos", "Karel"],
+    ["george georges jorge sjors giorgio", "Joris"],
+    ["paul pablo", "Paulus"],
+    ["mark marc marco", "Marcus"],
+    ["luke luuk luc luca", "Lucas"],
+    ["matt matthew mathew mathieu matteo matthias", "Matthijs"],
+    ["andrew andy andre andré andreas", "Andries"],
+    ["steve stephen stefan stephan stef", "Steven"],
+    ["tony anthony anton antoine antonio ton", "Anthonie"],
+    ["dave davy", "David"],
+    ["dan danny daan", "Daniel"],
+    ["sam sammy", "Samuel"],
+    ["ben benny", "Benjamin"],
+    ["joe joey josef jozef jose josé joep", "Joseph"],
+    ["alex lex xander", "Alexander"],
+    ["chris kris christian", "Christiaan"],
+    ["christopher christophe kristof", "Christoffel"],
+    ["frank franky francis francois françois francisco", "Frans"],
+    ["gerard gerald ger gert", "Gerrit"],
+    ["bart", "Bartel"],
+    ["martin marty martijn", "Maarten"],
+    ["lawrence laurent lars lorenzo lau", "Laurens"],
+    ["phil", "Filip"],
+    ["louis lewis luis lou", "Lodewijk"],
+    ["ralph rolf rudolf ruud roel", "Roelof"],
+    ["cor cornelius corné corne", "Cornelis"],
+    ["adrian adrien ad aad adri arjan arjen", "Adriaan"],
+    ["bram abe", "Abraham"],
+    ["leonard leonardo leen", "Leendert"],
+    ["bas", "Bastiaan"],
+    ["sebas", "Sebastiaan"],
+  ]);
+
+  const TEGENHANGER_VROUW = lijst([
+    ["lisa liz lizzy liza lise elise elisa elsa liesbeth lies lisette betty beth bettina ilse", "Lijsbeth"],
+    ["kate katie katy kathy karin karen katja kaat kitty karina", "Katrien"],
+    ["catherine katherine katarina catalina", "Catharina"],
+    ["mary marie mariah marja ria", "Maria"],
+    ["ann annie anja anita annette annet anouk ans", "Anna"],
+    ["jane joan joanne joanna jeanne jean janet jeannette jeanette joke hanneke jo", "Johanna"],
+    ["margaret maggie margot margo greet greta marga margreet marguerite peggy meg rita", "Margriet"],
+    ["sarah saar sally", "Sara"],
+    ["susan suzanne suzan sue suzy susie suus suze", "Susanna"],
+    ["helen heleen ellen elena helene hélène", "Helena"],
+    ["christine kristina kirsten christa kristin chris tina tineke", "Christina"],
+    ["corrie corry cor nel nelly nellie corine corinne", "Cornelia"],
+    ["petra", "Petronella"],
+    ["wilma mina willy wil willemien wilhelmina", "Willemijn"],
+    ["hendrika henriette henrietta rika riek harriet", "Hendrikje"],
+    ["gertrude geertruida trudy truus gerda", "Geertruid"],
+    ["dorothy dora dorien", "Dorothea"],
+    ["agnes agneta", "Agniet"],
+    ["babs", "Barbara"],
+    ["jacqueline jackie jacky coba", "Jacoba"],
+    ["francis frances francisca francine francesca", "Francina"],
+    ["judy", "Judith"],
+    ["becky", "Rebecca"],
+    ["eve evi eefje", "Eva"],
+    ["madeleine madeline madelon magda marleen marlene", "Magdalena"],
+    ["lucy lucie luus", "Lucia"],
+    ["alice alida aleida alie adelheid", "Aaltje"],
+    ["beatrice trix bea", "Beatrix"],
+    ["claire klaartje", "Clara"],
+    ["sofia", "Sophia"],
+    ["maud mathilde matilda mechteld tilly", "Machteld"],
+    ["josephine josefien josefine josien josje", "Josina"],
+    ["celine cilia", "Cecilia"],
+    ["deborah debbie debby", "Debora"],
+  ]);
+
+  // ---------- Lijst 2: oude schrijfwijzen ----------
+  // De spelling van 1650. Een enkele naam klinkt ook anders; dan staat er [in beeld, voor de stem].
+  // Staat er alleen een naam, dan spreekt de stem de spelling van nu uit (Dirck in beeld, "Dirk" gesproken).
   const OUD = {
     // mannen
     dirk: "Dirck", hendrik: "Hendrick", frederik: "Frederick", klaas: "Claes", nicolaas: "Nicolaes",
-    maarten: "Maerten", adriaan: "Adriaen", aart: "Aert", albert: "Aelbert", christiaan: "Christiaen",
+    maarten: "Maerten", adriaan: "Adriaen", aart: "Aert", albert: ["Aelbert", "Aalbert"], christiaan: "Christiaen",
     sebastiaan: "Sebastiaen", bastiaan: "Bastiaen", karel: "Carel", kasper: "Casper", kornelis: "Cornelis",
     jakob: "Jacob", isaak: "Isaac", izaak: "Isaac", simon: "Sijmon", reinier: "Reynier", matthijs: "Mathijs",
-    hubert: "Huybert", filip: "Philips", philip: "Philips", tomas: "Thomas",
+    hubert: ["Huybert", "Huibert"], filip: ["Philips", "Filips"], philip: ["Philips", "Filips"], tomas: "Thomas",
+    lodewijk: "Lodewijck",
     // vrouwen
-    sanne: "Sanna", susanne: "Susanna", anne: "Anna", johanne: "Johanna", hendrikje: "Hendrickje",
-    dirkje: "Dirckje", aaltje: "Aeltje", aagje: "Aechje", katrien: "Catrijn", katharina: "Catharina",
-    klara: "Clara", kornelia: "Cornelia", jakoba: "Jacoba", sofie: "Sophia", sophie: "Sophia",
-    elizabeth: "Elisabeth", ester: "Esther",
+    sanne: ["Sanna", "Sanna"], susanne: ["Susanna", "Susanna"], anne: ["Anna", "Anna"],
+    johanne: ["Johanna", "Johanna"], hendrikje: "Hendrickje", dirkje: "Dirckje", aaltje: "Aeltje",
+    aagje: "Aechje", katrien: ["Catrijn", "Katrijn"], katharina: "Catharina", klara: "Clara",
+    kornelia: "Cornelia", jakoba: "Jacoba", sofie: ["Sophia", "Sophia"], sophie: ["Sophia", "Sophia"],
+    elizabeth: "Elisabeth", ester: "Esther", geertruid: "Geertruyd",
   };
 
   const LETTERS = /[\p{L}][\p{L}'’-]*/gu;
@@ -31,36 +131,42 @@
       .replace(/(^|-)(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase("nl"));
   }
 
-  function oudeVorm(naam) {
+  // De twee vormen van één naam: { toon, spreek }.
+  // Eerst de tegenhanger van 1650 (Mike -> Michiel), dan de oude schrijfwijze (Dirk -> Dirck).
+  function vormen(naam, geslacht) {
     const schoon = hoofdletter(naam);
-    return OUD[schoon.toLocaleLowerCase("nl")] || schoon;
+    const tegenhanger = (geslacht === "vrouw" ? TEGENHANGER_VROUW : TEGENHANGER_MAN)[schoon.toLocaleLowerCase("nl")];
+    const basis = tegenhanger || schoon;
+    const oud = OUD[basis.toLocaleLowerCase("nl")];
+    if (Array.isArray(oud)) return { toon: oud[0], spreek: oud[1] };
+    return { toon: oud || basis, spreek: basis };
   }
+
+  const oudeVorm = (naam, geslacht = "man") => vormen(naam, geslacht).toon;
 
   const eindigtOpS = (naam) => /[szx]$/i.test(naam);
 
   // Maakt de naam. geslacht: "man" of "vrouw".
   // Geeft terug: { toon, spreek }. "toon" komt in beeld, "spreek" gaat naar de stem.
   function maakNaam({ voornaam, vader, herkomst, geslacht }) {
-    const voor = oudeVorm(voornaam || "");
+    const voor = vormen(voornaam || "", geslacht);
     if (vader) {
-      const oud = oudeVorm(vader);
-      const modern = hoofdletter(vader);
+      const v = vormen(vader, "man");
       if (geslacht === "vrouw") {
         return {
-          toon: voor + " " + (eindigtOpS(oud) ? oud : oud + "s"),
-          spreek: voor + " " + (eindigtOpS(modern) ? modern : modern + "s"),
+          toon: voor.toon + " " + (eindigtOpS(v.toon) ? v.toon : v.toon + "s"),
+          spreek: voor.spreek + " " + (eindigtOpS(v.spreek) ? v.spreek : v.spreek + "s"),
         };
       }
       return {
-        toon: voor + " " + (eindigtOpS(oud) ? oud + "z" : oud + "sz"),
-        spreek: voor + " " + (eindigtOpS(modern) ? modern + "zoon" : modern + "szoon"),
+        toon: voor.toon + " " + (eindigtOpS(v.toon) ? v.toon + "z" : v.toon + "sz"),
+        spreek: voor.spreek + " " + (eindigtOpS(v.spreek) ? v.spreek + "zoon" : v.spreek + "szoon"),
       };
     }
     if (herkomst) {
-      const naam = voor + " van " + herkomst;
-      return { toon: naam, spreek: naam };
+      return { toon: voor.toon + " van " + herkomst, spreek: voor.spreek + " van " + herkomst };
     }
-    return { toon: voor, spreek: voor };
+    return voor;
   }
 
   // Voor een naam die de speler zelf heeft gewijzigd: "Dircksz" wordt voor de stem "Dirkszoon".

@@ -124,7 +124,7 @@ async function start(){
  const cam={x:W/2,y:H/2,z:1};
  // In the game the painting always moves, also when the phone asks for reduced motion: the slow motion is the game itself.
  // The maker page still follows that setting.
- let last=0,T=0,CT=0,WT=0,run=!MAKER||!matchMedia('(prefers-reduced-motion:reduce)').matches,folk=true,pace=false,acc=0,wMaid=0,wCart=0,vis=true;
+ let last=0,T=0,CT=0,WT=0,run=!MAKER||!matchMedia('(prefers-reduced-motion:reduce)').matches,NF=0,folk=true,pace=false,acc=0,wMaid=0,wCart=0,vis=true;
  function step(dt){for(const k in set)now[k]+=(set[k]-now[k])*Math.min(1,dt*1.6);T+=dt;CT+=dt*now.cloud*2.6;WT+=dt*(.55+now.wind*1.5);
   if(maidD<maidR.len)maidD+=dt*121*(1+.05*sin(T*.7));else if((wMaid+=dt)>9){wMaid=0;maidD=0}
   if(cartD<cartR.len)cartD+=dt*42*(1+.06*sin(2*TAU*cartD/74.2));else if((wCart+=dt)>14){wCart=0;cartD=0}}
@@ -134,7 +134,7 @@ async function start(){
   gentlemen(T);
   if(folk){const m=[[maidR.at(maidD)[1],()=>maid(maidD,T)],[cartR.at(cartD)[1],()=>cart(cartD,T)]].sort((a,b)=>a[0]-b[0]);for(const q of m)q[1]();use(plate,{...tx,front:1});draw(FULL,1,1)}}
  const size=()=>{const r=cv.getBoundingClientRect(),w=Math.round(Math.min(MAKER?2560:1800,Math.max(600,Math.min(r.width,r.height*1.5)*Math.min(devicePixelRatio||1,2))));if(cv.width!==w){cv.width=w;cv.height=Math.round(w/1.5);render()}};
- const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000);last=n;if(!run||!vis)return;if(pace){acc+=dt;if(acc<.1)return;step(acc);acc=0}else step(dt);render()};
+ const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000);last=n;if(!run||!vis)return;if(pace){acc+=dt;if(acc<.1)return;step(acc);acc=0}else step(dt);render();NF++};
  // ---- controls
  const KEY='two-guilders-scene';if(MAKER)try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in set)if(typeof o[k]==='number')set[k]=now[k]=clamp(o[k],0,LIM[k])}catch(e){}
  const sync=()=>{if(!MAKER)return;try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}for(const[k]of DIALS)$(k).value=set[k]/LIM[k]*100;for(const b of $('presets').children)b.setAttribute('aria-pressed',Object.entries(PRESETS[b.textContent]).every(([k,v])=>abs(v-set[k])<.006))};
@@ -158,7 +158,7 @@ async function start(){
  for(const e of['pointerup','pointercancel'])cv.addEventListener(e,x=>fingers.delete(x.pointerId))}clampCam();
  const ro=new ResizeObserver(size);ro.observe(cv);const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe(cv);
  sync();size();render();$('wait')&&$('wait').remove();requestAnimationFrame(loop);
- window.scene={cam,clampCam,step,render,set,now,seek(s,dt=1/30){for(let i=0;i<s/dt;i++)step(dt);render()},hold(){run=false},size(w){ro.disconnect();cv.width=w;cv.height=Math.round(w/1.5)},cv,who:(m,c)=>{if(m!=null)maidD=maidR.find(m);if(c!=null)cartD=cartR.find(c)}};
+ window.scene={cam,clampCam,step,render,set,now,stat(){return{frames:NF,run,vis,pace}},seek(s,dt=1/30){for(let i=0;i<s/dt;i++)step(dt);render()},hold(){run=false},size(w){ro.disconnect();cv.width=w;cv.height=Math.round(w/1.5)},cv,who:(m,c)=>{if(m!=null)maidD=maidR.find(m);if(c!=null)cartD=cartR.find(c)}};
 }
 if(MAKER){$('dials').innerHTML=DIALS.map(([k,n])=>`<label for="${k}">${n}<input type="range" id="${k}" min="0" max="100"></label>`).join('');
 $('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button>${n}</button>`).join('')}
