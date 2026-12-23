@@ -118,7 +118,7 @@ async function start(){
   const body=(nx,ny,nod,lean,side)=>(x,y)=>{const h=ss(ny+8,ny-8,y),c=ss(830,900,y)*(1-ss(905,925,y)),b=ss(905,800,y);let q=rot(x,y,nx,ny,nod*h);q=rot(q[0],q[1],nx,945,lean);q[0]+=c*w*(1.5+3.2*vnoise(T*1.1+x*.02+side))+b*.3*sin(T*1.6+side);q[1]-=b*.6*sin(T*1.5+side*2);return q};
   const b2=body(1040,782,nod2,.006*sin(T*.6+2)-B*.012,3),b1=body(957,784,nod1,.006*sin(T*.7)+A*.014,0);
   sprite('man2',10,20,b2);sprite('man1',10,24,b1);
-  const h=A*(.32*sin(T*3.4)+.22*sin(T*2.1+1))+B*.42,o=b1(983,817);sprite('hand',3,3,(x,y)=>{const q=rot(x,y,982,819,h);return[q[0]+o[0]-983-B*1.5,q[1]+o[1]-817-A*1.8*Math.max(0,sin(T*3.4))]})}
+  /* De opgestoken hand van de linker heer wordt niet meer getekend: hij had te weinig vingers en trok de aandacht. */}
  function birds(T){const c=(T+8)%38;if(c>16)return;for(let i=0;i<7;i++){const r=vnoise(i*7.3),q=vnoise(i*3.9+50),x=-60+(c-r*2.2)*(150+q*22),y=235+q*90-ss(250,1000,x)*(165+q*50)+sin(T*1.2+i)*8,s=6+q*3,gl=ss(-.2,.5,sin(T*.9+i*1.7)),f=sin(T*(11+q*3)+i*2)*gl+.25;for(const e of[-1,1]){use(flat,{col:[.16,.16,.19,.85],solid:1,m0:TX.m0});draw(new Float32Array([x,y,0,0,x+e*s*.55,y-f*s*.75,0,0,x,y+1.8,0,0,x+e*s*1.25,y-f*s*.45,0,0]),1,1)}}}
  // ---- clock
  const cam={x:W/2,y:H/2,z:1};
@@ -147,7 +147,7 @@ async function start(){
  if($('stage').requestFullscreen)$('full').onclick=()=>$('stage').requestFullscreen().catch(()=>{});else $('full').hidden=true;}
  // ---- zoom: the camera moves and the visible part is drawn again at full sharpness
  const MAX=4,box=()=>{const r=cv.getBoundingClientRect(),w=Math.min(r.width,r.height*1.5);return{x:r.left+(r.width-w)/2,y:r.top+(r.height-w/1.5)/2,w}};
- const clampCam=()=>{cam.z=clamp(cam.z,1,MAX);const a=W/2/cam.z,b=H/2/cam.z;cam.x=clamp(cam.x,a,W-a);cam.y=clamp(cam.y,b,H-b);cv.style.touchAction=cam.z>1.001?'none':'pan-y';cv.style.cursor=cam.z>1.001?'grab':'';if(MAKER){$('zin').disabled=cam.z>=MAX-.001;$('zout').disabled=cam.z<=1.001;
+ /* In het spel telt alleen wat op het scherm te zien is: op een staande telefoon mag de camera dus opzij. */const clampCam=()=>{cam.z=clamp(cam.z,1,MAX);const a=W/2/cam.z*(MAKER?1:Math.min(1,innerWidth/innerHeight/1.5)),b=H/2/cam.z;cam.x=clamp(cam.x,a,W-a);cam.y=clamp(cam.y,b,H-b);cv.style.touchAction=cam.z>1.001?'none':'pan-y';cv.style.cursor=cam.z>1.001?'grab':'';if(MAKER){$('zin').disabled=cam.z>=MAX-.001;$('zout').disabled=cam.z<=1.001;
   const o=$('orig'),b0=box();o.style.transformOrigin='50% 50%';o.style.transform=`scale(${cam.z}) translate(${(W/2-cam.x)/W*b0.w}px,${(H/2-cam.y)/H*b0.w/1.5}px)`}if(!run||pace)render()};
  const zoom=(k,px,py)=>{const b=box(),u=(px-b.x)/b.w-.5,v=(py-b.y)/(b.w/1.5)-.5,wx=cam.x+u*W/cam.z,wy=cam.y+v*H/cam.z;cam.z=clamp(cam.z*k,1,MAX);cam.x=wx-u*W/cam.z;cam.y=wy-v*H/cam.z;clampCam()};
  if(MAKER){const mid=k=>{const b=box();zoom(k,b.x+b.w/2,b.y+b.w/3)};$('zin').onclick=()=>mid(1.5);$('zout').onclick=()=>mid(1/1.5);

@@ -396,8 +396,11 @@ function speak(key) {
 // ---------- Camera ----------
 // Het levende schilderij tekent elk beeld opnieuw, dus inzoomen blijft scherp.
 // Coördinaten in "schilderij-eenheden": het schilderij is 2000 x 1333.
-// Pinto staat voorlopig als een van de twee heren op de stoep.
-const PINTO_SPOT = { x: 1005, y: 815, z: 2.6 };
+// Pinto woont in het hoekhuis: het huis met de groene deur, met rechts de steeg. Eerst schuift de camera
+// zo ver opzij dat je de hoek ziet, daarna loopt hij naar de voordeur. De twee heren op de stoep zijn
+// voorbijgangers; de camera mag dus niet bij hen eindigen.
+const HOEKHUIS = { x: 1375, y: 667, z: 1 };
+const VOORDEUR = { x: 1163, y: 800, z: 3.6 };
 
 async function zoomTo(target, ms) {
   try { await window.ready; } catch (e) { return; }
@@ -426,8 +429,9 @@ async function zoomTo(target, ms) {
 // ---------- De figuren in de straat ----------
 // Het schilderij is breed. Op een staande telefoon zie je alleen het middelste deel, en de man met de kar
 // en het meisje met de emmer lopen daar maar af en toe doorheen. Daarom zet de demo ze bij Begin zo neer:
-// de kar loopt in de eerste seconden naar links uit beeld, en het meisje begint ver links buiten beeld.
-// Zij loopt dan door het beeld op het moment dat ze de speler naar Pinto stuurt (na ongeveer 15 seconden).
+// de kar loopt in de eerste seconden naar links uit beeld. Het meisje is bij Begin nog weg; maidEnters()
+// laat haar links binnenkomen tijdens de laatste zin van de verteller, zodat ze midden in beeld is als ze
+// begint te praten. De camera schuift daarna met haar mee naar rechts, naar het hoekhuis.
 // Op een breed scherm (laptop) is het hele schilderij te zien en blijft alles zoals het is.
 async function placeFolk() {
   try { await window.ready; } catch (e) { return; }
@@ -437,8 +441,14 @@ async function placeFolk() {
   const half = 1000 * Math.min(1, window.innerWidth / window.innerHeight / 1.5);
   if (half > 600) return;
   const cartX = 1000 + half * 0.33;                      // de kar loopt naar links, 42 eenheden per seconde
-  const maidX = -70;                                      // begin van haar pad; ze loopt naar rechts
-  sc.who(maidX, cartX);
+  sc.who(2200, cartX);                                    // 2200: het meisje is rechts uit beeld
+}
+
+function maidEnters() {
+  const sc = window.scene;
+  const half = 1000 * Math.min(1, window.innerWidth / window.innerHeight / 1.5);
+  if (!sc || !sc.who || half > 600) return;
+  sc.who(1000 - half - 370, null); // links buiten beeld; na ongeveer 6 seconden is ze in het midden
 }
 
 // De straat hoeft niet te tekenen als Pinto het hele scherm vult; dat spaart de batterij.
@@ -614,14 +624,17 @@ async function play() {
   await sleep(900);
 
   // Verteller: wat heb je, en wat zoek je?
-  for (const [i, line] of t.narrator.entries()) await say("", line, { narrator: true, voice: "narrator" + (i + 1) });
+  for (const [i, line] of t.narrator.entries()) {
+    if (i === t.narrator.length - 1) maidEnters();
+    await say("", line, { narrator: true, voice: "narrator" + (i + 1) });
+  }
 
   // Het meisje met de emmer noemt Pinto voordat je hem ziet
-  await say(t.girlName, t.girl[0], { voice: "girl1" });
+  // en de camera schuift naar het hoekhuis dat ze aanwijst
+  await Promise.all([say(t.girlName, t.girl[0], { voice: "girl1" }), zoomTo(HOEKHUIS, 4200)]);
 
-  // De camera zoomt in op Pinto, die bij de stoep staat te praten
-  // terwijl het meisje over hem vertelt
-  await Promise.all([say(t.girlName, t.girl[1], { voice: "girl2" }), zoomTo(PINTO_SPOT, 5000)]);
+  // Terwijl ze over hem vertelt, loopt de camera naar zijn voordeur
+  await Promise.all([say(t.girlName, t.girl[1], { voice: "girl2" }), zoomTo(VOORDEUR, 5000)]);
 
   // Pinto verschijnt
   body.classList.add("pinto");

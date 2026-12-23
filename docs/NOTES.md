@@ -133,3 +133,10 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - Reproduced in the emulated phone by slowing that step to 9 s: the first two narrator lines were silent, everything later had its voice. Same pattern as reported.
 - Fix: every line now waits until its own voice is ready (voiceWait in web/app.js), at most 6 s; after that it is shown without voice and listed in ?diag as "ZONDER STEM GETOOND". ?diag also shows after how many seconds the first and last voice were ready.
 - A first attempt loaded the voices one after another, narrator first. Under the same slow test that was worse (everything queued behind everything), so voices still load together.
+
+## The corner house, and the raised hand (23 Dec 2026)
+- Five people tested the demo. Two remarks: the raised hand of the left gentleman looked fake, and the girl says Pinto lives in the corner house while the camera went to the two gentlemen.
+- The house with the green door is the corner house: there is an alley to its right. On a phone that corner was out of view. The camera now slides right with the girl during her first line (HOEKHUIS) and goes to the front door during her second (VOORDEUR), both in web/app.js. PINTO_SPOT is gone; the gentlemen are passers-by.
+- clampCam in web/scene.js now counts only what the screen shows, so on an upright phone the camera can move sideways without zooming. maker.html is unchanged. On a wide screen the whole house is already in view and only the second move is visible.
+- The girl no longer crosses on her own schedule: maidEnters() brings her in during the narrator's last line. If that line is ever dropped, check that she is still in view when she speaks.
+- The raised hand is no longer drawn (it had too few fingers, and there was no better hand to paint in). The other hands are part of the figures and stay still.
