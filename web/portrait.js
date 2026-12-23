@@ -62,9 +62,12 @@
       breath = breath * breath * (3.0 - 2.0 * breath);
       // Het meest bij borst en schouders; de hand op de tabak blijft vrijwel stil liggen.
       float body = smoothstep(0.28, 0.50, q.y) * (1.0 - 0.85 * smoothstep(0.62, 0.86, q.y));
-      q.y += (0.0016 + 0.0090 * body) * (breath - 0.5);
-      q.x = 0.52 + (q.x - 0.52) * (1.0 - 0.0078 * body * (breath - 0.5));
+      q.y += (0.0018 + 0.0105 * body) * (breath - 0.5);
+      q.x = 0.52 + (q.x - 0.52) * (1.0 - 0.0090 * body * (breath - 0.5));
       // Als hij spreekt: een heel kleine beweging van het hoofd.
+      // Zijn hoofd is nooit helemaal stil: een heel trage, kleine beweging, ook als hij zwijgt.
+      q.x += 0.0011 * sin(t * 0.43) * (1.0 - body);
+      q.y += 0.0007 * sin(t * 0.31 + 2.0) * (1.0 - body);
       q.x += speak * 0.0012 * sin(t * 2.3) * (1.0 - body);
       q.y += speak * 0.0010 * sin(t * 3.1 + 1.0) * (1.0 - body);
 
@@ -76,11 +79,11 @@
       }
 
       // 2. Lichtspel: een warme lichtvlek die langzaam schuift en zacht flakkert.
-      vec2 lp = vec2(0.40 + 0.05 * sin(t * 0.23), 0.22 + 0.03 * sin(t * 0.31 + 2.0));
+      vec2 lp = vec2(0.40 + 0.08 * sin(t * 0.37), 0.22 + 0.04 * sin(t * 0.29 + 2.0));
       vec2 d = (uv - lp) * vec2(1.0, 1.33);
       float spot = exp(-dot(d, d) / 0.060);
       float flick = 0.55 + 0.25 * sin(t * 0.7) + 0.12 * sin(t * 1.9 + 1.3) + 0.08 * sin(t * 4.3);
-      float light = spot * (0.10 * flick + 0.10 * speak);
+      float light = spot * (0.17 * flick + 0.10 * speak);
       c *= 1.0 + light * vec3(1.15, 1.0, 0.78);
       // Het hele doek ademt ook een fractie mee in helderheid.
       c *= 0.985 + 0.02 * sin(t * 0.37) + 0.015 * (breath - 0.5);
