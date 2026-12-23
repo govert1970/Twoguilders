@@ -55,3 +55,8 @@ Goal: a history game built step by step from paintings that stay paintings but f
 ## Figures on a phone, and pausing the street (23 Dec 2026)
 - On a phone held upright only the middle third of the painting shows, and the cart and the maid cross it only now and then. At Begin web/app.js (placeFolk) puts them so that both pass before the camera moves to Pinto: the cart is in view at once and gone after about 10 s, the maid enters after about 5 s and is gone after about 11 s. Wide screens are left alone.
 - While Pinto fills the screen the street stops drawing (window.scene.pause(true)); it has to be switched on again when the street comes back at the end of the scene.
+
+## Feedback from the first viewer, Nicolie (23 Dec 2026)
+- Switching language made the start screen jump: every button and label now takes the width of the longest language (lockSizes in web/app.js).
+- She watched the moving figures and forgot to read. Subtitle words now come in one by one (150 ms apart) and a soft dark shade rises at the bottom while a line shows. On a phone the maid now crosses in the first seconds, so the picture is calm when the narrator's line comes.
+- The blink looked creepy: the shadow above the eye moved along with the eyelid. A second attempt in code (a painted eyelid) looked like a flat brown patch. Blinking is OFF now. The way back in is a second version of the same painting with closed eyes: set CLOSED_EYES in web/portrait.js and the portrait blends it in around the eyes, wiping from the top. That path was tested with a coloured stand-in image, not with a real closed-eyes painting.

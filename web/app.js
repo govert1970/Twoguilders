@@ -78,6 +78,29 @@ function setLang(lang) {
   $("name-edit").textContent = TEXT[lang].edit;
 }
 
+// Rustig startscherm: elke knop en elk label krijgt de breedte van de langste taal,
+// zodat er niets verspringt als de speler van taal wisselt. (Opgemerkt door Nicolie.)
+function lockSizes() {
+  const items = [
+    [$("begin"), (t) => t.begin],
+    [$("who-label"), (t) => t.who],
+    [$("hint"), (t) => t.hint],
+    ...[...document.querySelectorAll("#who button")].map((b) => [b, (t) => t[b.dataset.who]]),
+  ];
+  for (const [el, text] of items) {
+    el.style.minWidth = "";
+    let widest = 0;
+    for (const lang of Object.keys(TEXT)) {
+      el.textContent = text(TEXT[lang]);
+      widest = Math.max(widest, el.getBoundingClientRect().width);
+    }
+    el.style.minWidth = Math.ceil(widest) + "px";
+  }
+  setLang(state.lang);
+}
+// Meten kan pas goed als het lettertype geladen is.
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(lockSizes);
+
 // ---------- Man of vrouw ----------
 document.querySelectorAll("#who button").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -156,8 +179,9 @@ async function zoomTo(target, ms) {
 // Het schilderij is breed. Op een staande telefoon zie je alleen het middelste deel, en de man met de kar
 // en het meisje met de emmer lopen daar maar af en toe doorheen. Daarom zet de demo ze bij Begin zo neer
 // dat ze allebei langskomen in de seconden voordat de camera naar Pinto gaat:
-// de kar loopt al in beeld en is na ongeveer 10 seconden links uit beeld, het meisje komt na ruim
-// 5 seconden van links en is na ongeveer 11 seconden rechts uit beeld. (Gemeten op een scherm van 390 x 844.)
+// het meisje loopt in de eerste seconden van links naar rechts door beeld, de kar loopt intussen naar links
+// en is na ongeveer 10 seconden uit beeld. Als de vertellerszin verschijnt (na ongeveer 9 seconden) is het
+// beeld dus weer rustig. (Gemeten op een scherm van 390 x 844.)
 // Op een breed scherm (laptop) is het hele schilderij te zien en blijft alles zoals het is.
 async function placeFolk() {
   try { await window.ready; } catch (e) { return; }
@@ -167,7 +191,7 @@ async function placeFolk() {
   const half = 1000 * Math.min(1, window.innerWidth / window.innerHeight / 1.5);
   if (half > 600) return;
   const cartX = 1000 + half * 0.33;                      // de kar loopt naar links, 42 eenheden per seconde
-  const maidX = Math.max(-70, 1000 - half - 440);         // het meisje loopt naar rechts en heeft ruim 5 seconden aanloop
+  const maidX = Math.max(-70, 1000 - half - 110);         // het meisje staat net links buiten beeld en loopt naar rechts
   sc.who(maidX, cartX);
 }
 
@@ -179,18 +203,35 @@ function pauseStreet(on) {
 // ---------- Ondertitels ----------
 // "speech" is de tekst voor de stem als die anders is dan wat in beeld staat (Dirkszoon / Dircksz).
 // Die wordt gebruikt zodra de stemmen er zijn (stap 4).
-const readingTime = (line) => Math.max(2500, line.length * 65);
+const readingTime = (line) => Math.max(2500, line.length * 65) + line.split(" ").length * 60;
+
+// De woorden verschijnen een voor een, in leestempo. Die kleine beweging trekt het oog naar de tekst,
+// ook als er in het schilderij van alles gebeurt. Tegelijk komt er onderin een zachte donkere waas,
+// zodat de tekst rustig leesbaar is. (Opgemerkt door Nicolie: zij keek naar het meisje en vergat te lezen.)
+const WORD_MS = 150;
 
 function showLine(name, line, narrator) {
   const sub = $("subtitle");
+  sub.classList.remove("show");
   sub.classList.toggle("narrator", !!narrator);
   sub.querySelector(".name").textContent = name;
-  sub.querySelector(".line").textContent = line;
+  const box = sub.querySelector(".line");
+  box.textContent = "";
+  line.split(" ").forEach((word, i) => {
+    const span = document.createElement("span");
+    span.className = "w";
+    span.style.transitionDelay = i * WORD_MS + "ms";
+    span.textContent = word;
+    box.append(span, " ");
+  });
+  void sub.offsetWidth; // de browser moet de onzichtbare woorden eerst gezien hebben
   sub.classList.add("show");
+  body.classList.add("line");
 }
 
 async function hideLine() {
   $("subtitle").classList.remove("show");
+  body.classList.remove("line");
   await sleep(700);
 }
 
@@ -303,8 +344,10 @@ async function play() {
   await sleep(2500);
   $("place").innerHTML = t.place;
   $("place").classList.add("show");
+  body.classList.add("line");
   await sleep(5000);
   $("place").classList.remove("show");
+  body.classList.remove("line");
   await sleep(1500);
 
   // Verteller

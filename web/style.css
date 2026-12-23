@@ -123,6 +123,8 @@ h1 {
 
 /* Ik kom aan als man / vrouw */
 #who { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.4rem; font-style: italic; }
+#who-label { display: inline-block; text-align: right; } /* vaste breedte per taal, zie lockSizes in app.js */
+.hint { display: inline-block; }
 #who button {
   font: inherit;
   font-style: normal;
@@ -213,6 +215,24 @@ body.pinto #scene { opacity: 0; transition: opacity 2.4s ease; }
   pointer-events: none;
 }
 #subtitle.show { opacity: 1; }
+/* De woorden komen een voor een op */
+#subtitle .w { opacity: 0; transition: opacity 0.45s ease; }
+#subtitle.show .w { opacity: 1; }
+#subtitle:not(.show) .w { transition-delay: 0s !important; }
+
+/* Zachte donkere waas onderin zolang er een zin staat */
+#shade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  background: linear-gradient(to top, rgba(10, 7, 3, 0.82) 0%, rgba(10, 7, 3, 0.55) 45%, transparent 100%);
+  opacity: 0;
+  transition: opacity 1s ease;
+  pointer-events: none;
+}
+body.line #shade { opacity: 1; }
 #subtitle .name {
   display: block;
   font-size: 0.8rem;
