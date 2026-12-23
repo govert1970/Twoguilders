@@ -78,6 +78,29 @@ function setLang(lang) {
   $("name-edit").textContent = TEXT[lang].edit;
 }
 
+// Rustig startscherm: elke knop en elk label krijgt de breedte van de langste taal,
+// zodat er niets verspringt als de speler van taal wisselt. (Opgemerkt door Nicolie.)
+function lockSizes() {
+  const items = [
+    [$("begin"), (t) => t.begin],
+    [$("who-label"), (t) => t.who],
+    [$("hint"), (t) => t.hint],
+    ...[...document.querySelectorAll("#who button")].map((b) => [b, (t) => t[b.dataset.who]]),
+  ];
+  for (const [el, text] of items) {
+    el.style.minWidth = "";
+    let widest = 0;
+    for (const lang of Object.keys(TEXT)) {
+      el.textContent = text(TEXT[lang]);
+      widest = Math.max(widest, el.getBoundingClientRect().width);
+    }
+    el.style.minWidth = Math.ceil(widest) + "px";
+  }
+  setLang(state.lang);
+}
+// Meten kan pas goed als het lettertype geladen is.
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(lockSizes);
+
 // ---------- Man of vrouw ----------
 document.querySelectorAll("#who button").forEach((btn) => {
   btn.addEventListener("click", () => {

@@ -123,6 +123,8 @@ h1 {
 
 /* Ik kom aan als man / vrouw */
 #who { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.4rem; font-style: italic; }
+#who-label { display: inline-block; text-align: right; } /* vaste breedte per taal, zie lockSizes in app.js */
+.hint { display: inline-block; }
 #who button {
   font: inherit;
   font-style: normal;
