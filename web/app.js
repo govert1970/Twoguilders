@@ -152,6 +152,30 @@ async function zoomTo(target, ms) {
   });
 }
 
+// ---------- De figuren in de straat ----------
+// Het schilderij is breed. Op een staande telefoon zie je alleen het middelste deel, en de man met de kar
+// en het meisje met de emmer lopen daar maar af en toe doorheen. Daarom zet de demo ze bij Begin zo neer
+// dat ze allebei langskomen in de seconden voordat de camera naar Pinto gaat:
+// de kar loopt al in beeld en is na ongeveer 10 seconden links uit beeld, het meisje komt na ruim
+// 5 seconden van links en is na ongeveer 11 seconden rechts uit beeld. (Gemeten op een scherm van 390 x 844.)
+// Op een breed scherm (laptop) is het hele schilderij te zien en blijft alles zoals het is.
+async function placeFolk() {
+  try { await window.ready; } catch (e) { return; }
+  const sc = window.scene;
+  if (!sc || !sc.who) return;
+  // Halve breedte van het zichtbare deel, in schilderij-eenheden (het schilderij is 2000 breed, 3:2).
+  const half = 1000 * Math.min(1, window.innerWidth / window.innerHeight / 1.5);
+  if (half > 600) return;
+  const cartX = 1000 + half * 0.33;                      // de kar loopt naar links, 42 eenheden per seconde
+  const maidX = Math.max(-70, 1000 - half - 440);         // het meisje loopt naar rechts en heeft ruim 5 seconden aanloop
+  sc.who(maidX, cartX);
+}
+
+// De straat hoeft niet te tekenen als Pinto het hele scherm vult; dat spaart de batterij.
+function pauseStreet(on) {
+  if (window.scene && window.scene.pause) window.scene.pause(on);
+}
+
 // ---------- Ondertitels ----------
 // "speech" is de tekst voor de stem als die anders is dan wat in beeld staat (Dirkszoon / Dircksz).
 // Die wordt gebruikt zodra de stemmen er zijn (stap 4).
@@ -295,6 +319,7 @@ async function play() {
   body.classList.add("pinto");
   ambienceTo(0.25, 2);
   await sleep(2600);
+  pauseStreet(true); // de straat is nu uit beeld
 
   // Pinto vraagt wie je bent en geeft je een naam van 1650
   await askName(t);
@@ -308,6 +333,7 @@ $("begin").addEventListener("click", () => {
   if (!state.who) return;
   // Alles wat geluid of beeld start, moet binnen deze tik gebeuren (regel van iPhone).
   startAmbience();
+  placeFolk();
   body.classList.add("playing");
   play();
 });

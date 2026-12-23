@@ -48,9 +48,9 @@
       "webgl: " + (gl1 ? "ja" : "NEE") + " / webgl2: " + (gl2 ? "ja" : "NEE"),
       "beeldjes per seconde: " + fps,
       "straat: " + street + (streetLost ? ", TEKENLAAG KWIJT" : "") +
-        (st ? (streetMoves ? ", tekent (" + streetMoves + "/s)" : ", TEKENT NIET") +
-              (st.run ? "" : " [beweging uit]") + (st.vis ? "" : " [niet in beeld]") + (st.pace ? " [traag]" : "") : ""),
-      "versie: 23 dec c",
+        (st ? (streetMoves ? ", tekent (" + streetMoves + "/s)" : st.run ? ", TEKENT NIET" : ", gepauzeerd") +
+              (st.vis ? "" : " [niet in beeld]") + (st.pace ? " [traag]" : "") : ""),
+      "versie: 23 dec d",
       "pinto: " + (p ? (p.lost ? "TEKENLAAG KWIJT" : document.body.classList.contains("pinto") ? (pintoMoves ? "beweegt (" + pintoMoves + "/s)" : "STAAT STIL") : "wacht tot hij in beeld is") : "levend portret NIET gestart"),
       lastError ? "fout: " + lastError : "fout: geen",
     ].join("\n");
