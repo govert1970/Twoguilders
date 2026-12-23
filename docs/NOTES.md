@@ -79,4 +79,5 @@ Goal: a history game built step by step from paintings that stay paintings but f
 ## Blinking is back, with a second painting (23 Dec 2026)
 - The maker made a closed-eyes version of Pinto's portrait in ChatGPT. It matched the open-eyes painting almost exactly (measured shift under one pixel); work/ogen_dicht.py lays it on the first painting, matches the colour on the skin around the eyes and writes web/assets/portret_pinto_ogen_dicht.webp.
 - web/portrait.js blends that painting in around the eyes only, wiping from the top, for a bit over 0.4 s every 3 to 7 s. Nothing above the eyes moves.
-- A new portrait of Pinto needs a new closed-eyes version and new eye positions (EYES).
+- A new portrait needs a new closed-eyes version and new eye positions (PORTRET.ogen in web/portrait.js); work/ogen_dicht.py now finds the eyes itself and stops when the two paintings do not match.
+- All numbers that make a portrait live are in STANDAARD in web/portrait.js; what belongs to one painting is in PORTRET, and a person deviates only through PORTRET.karakter. The recipe is docs/RECEPT_PORTRET.md.
