@@ -16,8 +16,28 @@ is("alleen voornaam", N.maakNaam({ voornaam: "Noor", geslacht: "vrouw" }), { too
 // Vadernaam op een s
 is("man vader Klaas", N.maakNaam({ voornaam: "Piet", vader: "Klaas", geslacht: "man" }), { toon: "Piet Claesz", spreek: "Piet Klaaszoon" });
 is("vrouw vader Klaas", N.maakNaam({ voornaam: "Anne", vader: "Klaas", geslacht: "vrouw" }), { toon: "Anna Claes", spreek: "Anna Klaas" });
-is("vrouw vader Hendrik", N.maakNaam({ voornaam: "Hendrikje", vader: "hendrik", geslacht: "vrouw" }), { toon: "Hendrickje Hendricks", spreek: "Hendrickje Hendriks" });
+is("vrouw vader Hendrik", N.maakNaam({ voornaam: "Hendrikje", vader: "hendrik", geslacht: "vrouw" }), { toon: "Hendrickje Hendricks", spreek: "Hendrikje Hendriks" });
 is("streepje", N.maakNaam({ voornaam: "jan-willem", vader: "PIETER", geslacht: "man" }), { toon: "Jan-Willem Pietersz", spreek: "Jan-Willem Pieterszoon" });
+
+// Tegenhangers: een naam van nu krijgt de naam van toen
+const M = (wat, invoer, toon, spreek) => is("tegenhanger: " + wat, N.maakNaam(invoer), { toon, spreek });
+M("Mike/Dirk", { voornaam: "Mike", vader: "Dirk", geslacht: "man" }, "Michiel Dircksz", "Michiel Dirkszoon");
+M("mike/john", { voornaam: "mike", vader: "john", geslacht: "man" }, "Michiel Jansz", "Michiel Janszoon");
+M("Peter/Nick", { voornaam: "Peter", vader: "Nick", geslacht: "man" }, "Pieter Claesz", "Pieter Klaaszoon");
+M("Lisa/Bill", { voornaam: "Lisa", vader: "Bill", geslacht: "vrouw" }, "Lijsbeth Willems", "Lijsbeth Willems");
+M("Kate/Charles", { voornaam: "Kate", vader: "Charles", geslacht: "vrouw" }, "Catrijn Carels", "Katrijn Karels");
+M("Chris man", { voornaam: "Chris", vader: "Tom", geslacht: "man" }, "Christiaen Thomasz", "Christiaan Thomaszoon");
+M("Chris vrouw", { voornaam: "Chris", vader: "Tom", geslacht: "vrouw" }, "Christina Thomas", "Christina Thomas");
+M("Wim/herkomst", { voornaam: "Wim", herkomst: "Zwolle", geslacht: "man" }, "Willem van Zwolle", "Willem van Zwolle");
+M("Maud alleen", { voornaam: "Maud", geslacht: "vrouw" }, "Machteld", "Machteld");
+M("Phil/Louis", { voornaam: "Phil", vader: "Louis", geslacht: "man" }, "Philips Lodewijcksz", "Filips Lodewijkszoon");
+// Deze blijven zoals ze zijn
+M("Kees blijft", { voornaam: "Kees", vader: "Jaap", geslacht: "man" }, "Kees Jaapsz", "Kees Jaapszoon");
+M("Kevin blijft", { voornaam: "Kevin", vader: "Wesley", geslacht: "man" }, "Kevin Wesleysz", "Kevin Wesleyszoon");
+M("Noor blijft", { voornaam: "Noor", geslacht: "vrouw" }, "Noor", "Noor");
+M("Govert blijft", { voornaam: "Govert", vader: "Dirk", geslacht: "man" }, "Govert Dircksz", "Govert Dirkszoon");
+// Een mannennaam bij een vrouw (of andersom) wordt niet vertaald
+M("Mike als vrouw", { voornaam: "Mike", vader: "Jan", geslacht: "vrouw" }, "Mike Jans", "Mike Jans");
 
 // Gewijzigde naam naar de stem
 is("naarSpraak", N.naarSpraak("Govert Dircksz"), "Govert Dirkszoon");
