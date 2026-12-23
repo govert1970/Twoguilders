@@ -4,18 +4,21 @@ Wat we hebben geleerd bij de eerste scène (de Breestraat en het portret van Pin
 Lees dit voordat je een nieuw schilderij of een nieuw personage tot leven brengt.
 Elke les noemt ook waar hij vandaan komt, zodat je kunt nagaan of hij in jouw geval nog geldt.
 
+De stappen voor een nieuw portret, met de vaste instellingen, staan in `docs/RECEPT_PORTRET.md`.
+
 ## 1. Een portret laten leven
 
 - **Het schilderij zelf blijft ongemoeid.** De beweging wordt eroverheen getekend (`web/portrait.js`). Zo blijft het een schilderij.
 - **Ademen zit in borst en schouders, niet in het hele beeld.** In de eerste versie bewoog de onderkant het meest, dus ook de hand op de tabak. Dat klopt niet met ademen.
-- **De sterkte van de ademhaling luistert nauw.** Getest met Govert: 0,009 is te weinig zodra er verder niets beweegt, 0,0105 is goed, 0,017 is te veel (het schilderij gaat "zwemmen"). Begin bij 0,0105.
+- **De sterkte van de ademhaling luistert nauw.** Getest met Govert: 0,009 is te weinig zodra er verder niets beweegt, 0,0105 is goed, 0,017 is te veel (het schilderij gaat "zwemmen"). Dat is nu de standaard.
 - **Zonder knipperen lijkt een portret stil te staan**, ook als het ademt. Knipperen is de beweging die het meest opvalt.
 - **Teken een ooglid niet met code.** Twee pogingen mislukten: huid uitrekken sleept de schaduw onder de wenkbrauw mee (een kijker vond dat griezelig), en een geschilderd ooglid wordt een egaal bruin vlak.
 - **Knipperen doe je met een tweede schilderij met gesloten ogen.** Laat de maker het in ChatGPT maken met de opdracht: exact hetzelfde schilderij, alleen de ogen dicht. Leg het met `work/ogen_dicht.py` op het eerste schilderij en controleer dat de twee alleen rond de ogen verschillen. Meng het alleen rond de ogen in, van boven naar beneden.
 - **Een knipper duurt ruim 0,4 seconde.** 0,22 seconde was te snel. Om de 3 tot 7 seconden.
 - **De mond blijft dicht.** Geen bewegende lippen: dat ziet er snel nep uit.
 - **Licht:** een trage, warme lichtvlek op het gezicht, iets sterker als hij spreekt. Een heel kleine, trage beweging van het hoofd helpt ook.
-- **Een nieuw portret heeft nieuwe oogposities nodig** (`EYES` in `web/portrait.js`) en een eigen schilderij met gesloten ogen.
+- **Een nieuw portret heeft nieuwe oogposities nodig** (`PORTRET.ogen` in `web/portrait.js`) en een eigen schilderij met gesloten ogen. `work/ogen_dicht.py` vindt de posities zelf.
+- **Alle portretten leven op dezelfde manier**, met de getallen uit `STANDAARD` in `web/portrait.js`. Een persoon wijkt alleen af via `PORTRET.karakter`.
 
 ## 2. Een straat of ruimte laten leven
 
