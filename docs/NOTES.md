@@ -121,3 +121,9 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - If the sound files arrive after Pinto is already in view (slow connection, fast tapping), the street no longer fades in behind him.
 - The maker heard no sound at all on his iPhone. Likely cause, NOT confirmed on the phone: Web Audio is muted by the iPhone's silent switch. The game now sets navigator.audioSession.type = "playback" inside the Begin tap; on phones without that setting it keeps a silent audio element playing, the older workaround. The ?diag panel shows which route was taken and whether the sound clock runs.
 - A tap also resumes the sound if the phone suspended it (call, tab switch).
+
+## The direction file (23 Dec 2026)
+- After a day of hand-made voice files the maker asked for a smarter process. First building block: regie/opening.json is now the single source of every spoken line (who, Dutch, English, which voice). work/regie.py turns it into web/regie.js (what the game reads) and checks that every voice file belongs to the current text; see docs/REGIE.md.
+- web/app.js no longer holds the spoken lines or the list of voice files. Screen labels (buttons, place card, Pinto's card) are still in TEXT in app.js.
+- Recording through the ElevenLabs API (--maak) is written but has NOT run yet: no key and no voice ids in this session. The endpoint and response shape are from memory and must be confirmed on the first real call.
+- Lesson: when cutting a block out of a file by its start and end markers, check what else sits between them. This refactor dropped STEM_VOLUME that way; the replay test caught it (the Dutch opening hung before the first line).

@@ -1,0 +1,137 @@
+{
+ "LEES_DIT": [
+  "Dit is het regiebestand van de opening en de scene met Pinto: wie zegt wat, in welke taal, met welke stem.",
+  "Alles wat de speler hoort en als ondertitel leest, komt hieruit. Verander een zin hier en nergens anders.",
+  "Daarna: python3 work/regie.py  (vertelt wat er opnieuw ingesproken moet worden)",
+  "        python3 work/regie.py --maak  (laat ElevenLabs alleen die zinnen inspreken)",
+  "Uitleg: docs/REGIE.md"
+ ],
+ "talen_met_stem": [
+  "nl"
+ ],
+ "stemmen": {
+  "verteller": {
+   "naam_in_elevenlabs": "Verteller 1650",
+   "voice_id": "",
+   "model": "",
+   "instellingen": {
+    "stability": 0.5,
+    "similarity_boost": 0.75
+   },
+   "luidheid_lufs": -19
+  },
+  "meisje": {
+   "naam_in_elevenlabs": "meisje met emmer",
+   "voice_id": "",
+   "model": "",
+   "instellingen": {
+    "stability": 0.5,
+    "similarity_boost": 0.75
+   },
+   "luidheid_lufs": -19
+  },
+  "pinto": {
+   "naam_in_elevenlabs": "",
+   "voice_id": "",
+   "model": "",
+   "instellingen": {
+    "stability": 0.5,
+    "similarity_boost": 0.75
+   },
+   "luidheid_lufs": -18
+  }
+ },
+ "zinnen": [
+  {
+   "id": "verteller_1",
+   "wie": "verteller",
+   "plek": "narrator.0",
+   "nl": "Je bent in Amsterdam, in het jaar 1650.",
+   "en": "You are in Amsterdam, in the year 1650."
+  },
+  {
+   "id": "verteller_2",
+   "wie": "verteller",
+   "plek": "narrator.1",
+   "nl": "Je hebt twee gulden op zak, genoeg voor ongeveer een week.",
+   "en": "You have two guilders in your pocket, enough for about a week."
+  },
+  {
+   "id": "verteller_3",
+   "wie": "verteller",
+   "plek": "narrator.2",
+   "nl": "Je kent hier niemand, en niemand mag merken dat je uit een andere tijd komt.",
+   "en": "You know nobody here, and nobody must notice that you come from another time."
+  },
+  {
+   "id": "verteller_4",
+   "wie": "verteller",
+   "plek": "narrator.3",
+   "nl": "Zoek voor vanavond werk en een bed.",
+   "en": "Find work and a bed for tonight."
+  },
+  {
+   "id": "verteller_5",
+   "wie": "verteller",
+   "plek": "narrator.4",
+   "nl": "Weet je iets niet? Tik dan rechtsboven. De tijd staat dan stil.",
+   "en": "Not sure about something? Tap the top right. Time then stands still."
+  },
+  {
+   "id": "meisje_1",
+   "wie": "meisje",
+   "plek": "girl.0",
+   "nl": "Zoek je werk? Vraag het aan Pinto, in dat hoekhuis.",
+   "en": "Looking for work? Ask Pinto, in that corner house."
+  },
+  {
+   "id": "meisje_2",
+   "wie": "meisje",
+   "plek": "girl.1",
+   "nl": "Hij handelt in tabak. Hij zegt niet veel, maar hij let goed op.",
+   "en": "He trades in tobacco. He doesn't say much, but he pays attention."
+  },
+  {
+   "id": "pinto_eerste",
+   "wie": "pinto",
+   "plek": "first",
+   "nl": "Jou ken ik niet. Hoe heet je?",
+   "en": "I don't know you. What is your name?"
+  },
+  {
+   "id": "pinto_vader",
+   "wie": "pinto",
+   "plek": "askFather",
+   "nl": "En hoe heet je vader?",
+   "en": "And what is your father's name?"
+  },
+  {
+   "id": "pinto_vandaan",
+   "wie": "pinto",
+   "plek": "askFrom",
+   "nl": "Waar kom je vandaan?",
+   "en": "Where do you come from?"
+  },
+  {
+   "id": "pinto_naam",
+   "wie": "pinto",
+   "plek": "nameLine",
+   "nl": "Zo heet je hier voortaan.",
+   "en": "That is your name here from now on."
+  },
+  {
+   "id": "pinto_slot_man",
+   "wie": "pinto",
+   "plek": "closing.man",
+   "nl": "Morgen begin je bij mij in de kelder.",
+   "en": "Tomorrow you start with me in the cellar."
+  },
+  {
+   "id": "pinto_slot_vrouw",
+   "wie": "pinto",
+   "plek": "closing.vrouw",
+   "nl": "Morgen begin je bij mijn vrouw, Rachel.",
+   "en": "Tomorrow you start with my wife, Rachel."
+  }
+ ]
+}
