@@ -121,3 +121,9 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - If the sound files arrive after Pinto is already in view (slow connection, fast tapping), the street no longer fades in behind him.
 - The maker heard no sound at all on his iPhone. Likely cause, NOT confirmed on the phone: Web Audio is muted by the iPhone's silent switch. The game now sets navigator.audioSession.type = "playback" inside the Begin tap; on phones without that setting it keeps a silent audio element playing, the older workaround. The ?diag panel shows which route was taken and whether the sound clock runs.
 - A tap also resumes the sound if the phone suspended it (call, tab switch).
+
+## Narrator silent on the iPhone (23 Dec 2026)
+- After the silent-switch fix the maker heard music and other sounds on his iPhone, but not the narrator. Suspected cause, NOT confirmed on the phone: turning a sound file into playable sound takes time on a phone, and the narrator's first lines started before their voices were ready; a line without a ready voice was shown as subtitle only.
+- Reproduced in the emulated phone by slowing that step to 9 s: the first two narrator lines were silent, everything later had its voice. Same pattern as reported.
+- Fix: every line now waits until its own voice is ready (voiceWait in web/app.js), at most 6 s; after that it is shown without voice and listed in ?diag as "ZONDER STEM GETOOND". ?diag also shows after how many seconds the first and last voice were ready.
+- A first attempt loaded the voices one after another, narrator first. Under the same slow test that was worse (everything queued behind everything), so voices still load together.
