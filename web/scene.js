@@ -122,7 +122,9 @@ async function start(){
  function birds(T){const c=(T+8)%38;if(c>16)return;for(let i=0;i<7;i++){const r=vnoise(i*7.3),q=vnoise(i*3.9+50),x=-60+(c-r*2.2)*(150+q*22),y=235+q*90-ss(250,1000,x)*(165+q*50)+sin(T*1.2+i)*8,s=6+q*3,gl=ss(-.2,.5,sin(T*.9+i*1.7)),f=sin(T*(11+q*3)+i*2)*gl+.25;for(const e of[-1,1]){use(flat,{col:[.16,.16,.19,.85],solid:1,m0:TX.m0});draw(new Float32Array([x,y,0,0,x+e*s*.55,y-f*s*.75,0,0,x,y+1.8,0,0,x+e*s*1.25,y-f*s*.45,0,0]),1,1)}}}
  // ---- clock
  const cam={x:W/2,y:H/2,z:1};
- let last=0,T=0,CT=0,WT=0,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,folk=true,pace=false,acc=0,wMaid=0,wCart=0,vis=true;
+ // In the game the painting always moves, also when the phone asks for reduced motion: the slow motion is the game itself.
+ // The maker page still follows that setting.
+ let last=0,T=0,CT=0,WT=0,run=!MAKER||!matchMedia('(prefers-reduced-motion:reduce)').matches,folk=true,pace=false,acc=0,wMaid=0,wCart=0,vis=true;
  function step(dt){for(const k in set)now[k]+=(set[k]-now[k])*Math.min(1,dt*1.6);T+=dt;CT+=dt*now.cloud*2.6;WT+=dt*(.55+now.wind*1.5);
   if(maidD<maidR.len)maidD+=dt*121*(1+.05*sin(T*.7));else if((wMaid+=dt)>9){wMaid=0;maidD=0}
   if(cartD<cartR.len)cartD+=dt*42*(1+.06*sin(2*TAU*cartD/74.2));else if((wCart+=dt)>14){wCart=0;cartD=0}}

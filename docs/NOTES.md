@@ -47,5 +47,5 @@ Goal: a history game built step by step from paintings that stay paintings but f
 
 ## Checking motion on a phone (23 Dec 2026)
 - Add ?diag to the link for a small panel: reduced-motion setting, WebGL, frames per second, whether the street started and whether the portrait draws. It only measures; nothing is sent.
-- scene.js stops the street when the phone has "reduce motion" on (prefers-reduced-motion). The portrait does not look at that setting.
+- In the game (web/index.html) the street always moves, also when the phone has "reduce motion" on: the maker's own iPhone had it on and the street stood still. The maker page (maker.html) still follows that setting. The portrait never looked at it.
 - The portrait falls back to the still image if the phone takes its WebGL context away.
