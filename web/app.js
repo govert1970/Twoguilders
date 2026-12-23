@@ -3,34 +3,55 @@
 // Stap 2 (voorlopig zonder stemmen): verteller, Pinto verschijnt en spreekt, met ondertitels.
 // Spelstand bestaat alleen in dit tabblad; er wordt niets bewaard.
 
-// LET OP: de verteller- en Pinto-zinnen hieronder zijn VOORLOPIG.
-// Ze worden vervangen door de vaste zinnen uit demo_scene_pinto.md.
+// Vaste zinnen. De zinnen met VAST komen uit de opdracht van Govert.
+// De zinnen met VOORLOPIG zijn van de bouwer en wachten op demo_scene_pinto.md (en op de Engelse versie, stap 6).
 const TEXT = {
   nl: {
     begin: "Begin",
     hint: "Zet je geluid aan",
     again: "Opnieuw",
+    who: "Ik kom aan als",
+    man: "man",
+    vrouw: "vrouw",
+    answer: "Typ je antwoord",
+    edit: "Wijzig",
     place: "Breestraat, Amsterdam<br>maandag 25 april 1650",
-    narrator: "Je komt aan in de Breestraat. In je zak: twee gulden, en verder niets.",
-    pinto: [
-      "Goedendag, vreemdeling.",
-      "Je kijkt rond alsof je de Breestraat voor het eerst ziet. Wat zoek je hier?",
-    ],
+    narrator: "Je komt aan in de Breestraat. In je zak: twee gulden, en verder niets.", // VOORLOPIG
+    first: "Jou ken ik niet. Hoe heet je, en van wie ben je er een?", // VAST
+    askFather: "En je vader?", // VAST
+    askFrom: "Waar kom je vandaan?", // VOORLOPIG
+    nameLine: "Dan heet je hier {naam}.", // VOORLOPIG
+    closing: {
+      man: "Morgen begin je bij mij in de kelder, {naam}.", // VAST
+      vrouw: "Morgen begin je bij mijn vrouw Rachel, {naam}.", // VAST
+    },
   },
   en: {
+    // VOORLOPIG: alle Engelse zinnen zijn een werkvertaling.
     begin: "Start",
     hint: "Turn your sound on",
     again: "Again",
+    who: "I arrive as a",
+    man: "man",
+    vrouw: "woman",
+    answer: "Type your answer",
+    edit: "Change",
     place: "Breestraat, Amsterdam<br>Monday 25 April 1650",
     narrator: "You arrive in the Breestraat. In your pocket: two guilders, and nothing more.",
-    pinto: [
-      "Good day, stranger.",
-      "You look about as if you are seeing the Breestraat for the first time. What brings you here?",
-    ],
+    first: "You I do not know. What is your name, and whose child are you?",
+    askFather: "And your father?",
+    askFrom: "Where do you come from?",
+    nameLine: "Then here your name is {naam}.",
+    closing: {
+      man: "Tomorrow you start with me in the cellar, {naam}.",
+      vrouw: "Tomorrow you start with my wife Rachel, {naam}.",
+    },
   },
 };
 
-const state = { lang: "nl" };
+// Alles wat de demo over de speler weet. Staat alleen in het geheugen van dit tabblad:
+// na "Opnieuw" of het sluiten van de pagina is het weg. Er wordt niets bewaard of verstuurd.
+const state = { lang: "nl", who: null, name: null };
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -50,7 +71,22 @@ function setLang(lang) {
   $("begin").textContent = TEXT[lang].begin;
   $("hint").textContent = TEXT[lang].hint;
   $("again").textContent = TEXT[lang].again;
+  $("who-label").textContent = TEXT[lang].who;
+  document.querySelectorAll("#who button").forEach((b) => { b.textContent = TEXT[lang][b.dataset.who]; });
+  $("answer-input").placeholder = TEXT[lang].answer;
+  $("name-edit").textContent = TEXT[lang].edit;
 }
+
+// ---------- Man of vrouw ----------
+document.querySelectorAll("#who button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.who = btn.dataset.who;
+    document.querySelectorAll("#who button").forEach((b) => {
+      b.setAttribute("aria-checked", String(b === btn));
+    });
+    $("begin").disabled = false;
+  });
+});
 
 // ---------- Straatgeluid (Web Audio: naadloze lus en zacht in- en uitfaden, ook op iPhone) ----------
 let audioCtx = null;
@@ -116,16 +152,121 @@ async function zoomTo(target, ms) {
 }
 
 // ---------- Ondertitels ----------
-async function say(name, line, { narrator = false } = {}) {
+// "speech" is de tekst voor de stem als die anders is dan wat in beeld staat (Dirkszoon / Dircksz).
+// Die wordt gebruikt zodra de stemmen er zijn (stap 4).
+const readingTime = (line) => Math.max(2500, line.length * 65);
+
+function showLine(name, line, narrator) {
   const sub = $("subtitle");
-  sub.classList.toggle("narrator", narrator);
+  sub.classList.toggle("narrator", !!narrator);
   sub.querySelector(".name").textContent = name;
   sub.querySelector(".line").textContent = line;
   sub.classList.add("show");
-  // Zonder stem: lees-tijd op basis van de lengte. Straks: zolang de stem duurt.
-  await sleep(Math.max(2500, line.length * 65));
-  sub.classList.remove("show");
+}
+
+async function hideLine() {
+  $("subtitle").classList.remove("show");
   await sleep(700);
+}
+
+async function say(name, line, { narrator = false, speech = line } = {}) {
+  showLine(name, line, narrator);
+  // Zonder stem: lees-tijd op basis van de lengte. Straks: zolang de stem duurt.
+  await sleep(readingTime(line));
+  await hideLine();
+}
+
+// ---------- Vraag en antwoord ----------
+// Pinto stelt een vraag; die blijft staan tot de speler antwoordt.
+// VOORLOPIG typt de speler. In stap 3 komt de microfoon erbij en wordt typen de kleine noodknop.
+function waitForAnswer() {
+  return new Promise((resolve) => {
+    const form = $("answer");
+    const input = $("answer-input");
+    const onSubmit = (e) => {
+      e.preventDefault();
+      const value = input.value.trim();
+      if (!value) return;
+      form.removeEventListener("submit", onSubmit);
+      input.value = "";
+      input.blur();
+      resolve(value);
+    };
+    form.addEventListener("submit", onSubmit);
+  });
+}
+
+async function ask(line) {
+  body.classList.add("speaking");
+  showLine("Daniel Pinto", line);
+  await sleep(Math.max(1500, line.length * 45));
+  body.classList.remove("speaking");
+  body.classList.add("asking");
+  const answer = await waitForAnswer();
+  body.classList.remove("asking");
+  await hideLine();
+  return answer;
+}
+
+// ---------- De naam van de speler ----------
+const withName = (template, name) => template.replace("{naam}", name);
+
+function showName() {
+  $("name-text").textContent = state.name.toon;
+  body.classList.add("named");
+}
+
+// Pinto vraagt naar naam en vader, zo nodig één keer naar de vader, en anders naar de herkomst.
+async function askName(t) {
+  const first = Naam.leesAntwoord(await ask(t.first));
+  let vader = first.vader;
+  let herkomst = null;
+  if (!vader) vader = Naam.leesVader(await ask(t.askFather));
+  if (!vader) herkomst = Naam.leesHerkomst(await ask(t.askFrom));
+
+  state.name = Naam.maakNaam({ voornaam: first.voornaam, vader, herkomst, geslacht: state.who });
+
+  // Pinto spreekt de naam uit en de naam komt groot in beeld.
+  body.classList.add("speaking");
+  showName();
+  await say("Daniel Pinto", withName(t.nameLine, state.name.toon), {
+    speech: withName(t.nameLine, state.name.spreek),
+  });
+  body.classList.remove("speaking");
+}
+
+// Wijzig: de speler past de naam zelf aan; de nieuwe naam geldt direct.
+$("name-edit").addEventListener("click", () => {
+  $("name-input").value = state.name.toon;
+  $("playername").classList.add("editing");
+  $("name-input").focus();
+});
+$("name-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const toon = $("name-input").value.trim().replace(/\s+/g, " ");
+  if (toon) {
+    state.name = { toon, spreek: Naam.naarSpraak(toon) };
+    $("name-text").textContent = toon;
+  }
+  $("name-input").blur();
+  $("playername").classList.remove("editing");
+});
+
+// Pinto's slotzin, met de naam. Wordt gebruikt bij het einde van de scène (stap 5).
+function closingLine() {
+  const template = TEXT[state.lang].closing[state.who];
+  return { line: withName(template, state.name.toon), speech: withName(template, state.name.spreek) };
+}
+
+// Het toetsenbord van de telefoon mag het antwoordveld niet bedekken (iPhone).
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const lift = () => {
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    document.documentElement.style.setProperty("--kb", kb + "px");
+  };
+  vv.addEventListener("resize", lift);
+  vv.addEventListener("scroll", lift);
 }
 
 // ---------- De scène ----------
@@ -153,17 +294,16 @@ async function play() {
   ambienceTo(0.25, 2);
   await sleep(2600);
 
-  // Pinto spreekt
-  body.classList.add("speaking");
-  for (const line of t.pinto) await say("Daniel Pinto", line);
-  body.classList.remove("speaking");
+  // Pinto vraagt wie je bent en geeft je een naam van 1650
+  await askName(t);
 
-  // Hier begint in stap 3 het gesprek.
+  // Hier begint in stap 3 het vrije gesprek.
   body.classList.add("done");
 }
 
 // ---------- Begin ----------
 $("begin").addEventListener("click", () => {
+  if (!state.who) return;
   // Alles wat geluid of beeld start, moet binnen deze tik gebeuren (regel van iPhone).
   startAmbience();
   body.classList.add("playing");
