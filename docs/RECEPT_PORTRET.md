@@ -49,7 +49,7 @@ Het programma:
 - maakt twee controlebeelden: `naast_elkaar.png` en `verschil.png`;
 - **stopt met een melding** als de schilderijen niet op elkaar passen. Vraag dan een nieuwe versie met gesloten ogen.
 
-Bij Pinto: 77 van 90 herkenningspunten bruikbaar, schaal 1,001, draaiing 0,12 graden, verschuiving minder dan 2 beeldpunten, verschil op de huid 3,4 op een schaal van 255.
+Bij Pinto: 77 van 90 herkenningspunten bruikbaar, schaal 1,001, draaiing 0,12 graden, verschuiving minder dan 2 beeldpunten, verschil op de huid 3,0 op een schaal van 255.
 
 Kijk zelf naar `verschil.png`: alleen de twee ogen mogen oplichten.
 
