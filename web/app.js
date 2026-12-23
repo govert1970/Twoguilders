@@ -17,8 +17,9 @@ const TEXT = {
     edit: "Wijzig",
     place: "Breestraat, Amsterdam<br>maandag 25 april 1650",
     narrator: "Je komt aan in de Breestraat. In je zak: twee gulden, en verder niets.", // VOORLOPIG
-    first: "Jou ken ik niet. Hoe heet je, en van wie ben je er een?", // VAST
-    askFather: "En je vader?", // VAST
+    // Govert, 23 dec: Pinto vraagt eerst de naam en daarna gewoon naar de naam van de vader. Formulering VOORLOPIG.
+    first: "Jou ken ik niet. Hoe heet je?",
+    askFather: "En hoe heet je vader?",
     askFrom: "Waar kom je vandaan?", // VOORLOPIG
     nameLine: "Dan heet je hier {naam}.", // VOORLOPIG
     closing: {
@@ -38,8 +39,8 @@ const TEXT = {
     edit: "Change",
     place: "Breestraat, Amsterdam<br>Monday 25 April 1650",
     narrator: "You arrive in the Breestraat. In your pocket: two guilders, and nothing more.",
-    first: "You I do not know. What is your name, and whose child are you?",
-    askFather: "And your father?",
+    first: "You I do not know. What is your name?",
+    askFather: "And what is your father's name?",
     askFrom: "Where do you come from?",
     nameLine: "Then here your name is {naam}.",
     closing: {
@@ -216,9 +217,10 @@ function showName() {
   body.classList.add("named");
 }
 
-// Pinto vraagt naar naam en vader, zo nodig één keer naar de vader, en anders naar de herkomst.
+// Pinto vraagt eerst de naam, dan de naam van de vader, en als die er niet is de herkomst.
+// Noemt de speler zijn vader al uit zichzelf ("mijn vader heet Dirk"), dan slaat Pinto de tweede vraag over.
 async function askName(t) {
-  const first = Naam.leesAntwoord(await ask(t.first));
+  const first = Naam.leesAntwoord(await ask(t.first), false);
   let vader = first.vader;
   let herkomst = null;
   if (!vader) vader = Naam.leesVader(await ask(t.askFather));
