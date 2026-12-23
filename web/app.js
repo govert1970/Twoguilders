@@ -181,7 +181,6 @@ document.querySelectorAll("#who button").forEach((btn) => {
 // waarin het einde wegzakt en het begin opkomt. Zo hoor je niet waar het opnieuw begint, ook niet op een iPhone.
 // Geluid mag pas starten na een tik van de speler; daarom begint het bij Begin en niet op het startscherm.
 const STRAAT_VOLUME = 0.6;   // gewone sterkte. Het bestand zelf is al zacht afgesteld.
-const STRAAT_BIJ_PINTO = 0;  // stil zodra Pinto in beeld is: bij een lang gesprek ga je anders horen dat het geluid zich herhaalt
 const LUS_OVERGANG = 3;      // seconden
 
 // Openingsmuziek: klinkt vanaf de tik op Begin, tijdens de aankomst, en sterft weg onder de verteller.
@@ -227,8 +226,109 @@ const ambienceLoad = fetch("assets/straatgeluid.mp3")
   .then((r) => (r.ok ? r.arrayBuffer() : null))
   .catch(() => null);
 
+// Speelt een geluid eindeloos af. Elke ronde begint terwijl de vorige wegsterft, zodat er geen naad te horen is.
+// De klok van het geluid staat stil als het spel stilstaat (de gids), dus daarop plannen we.
+function loopSound(buffer, target, overlap, onRound) {
+  const playOnce = (when, first) => {
+    const src = audioCtx.createBufferSource();
+    const fade = audioCtx.createGain();
+    src.buffer = buffer;
+    const end = when + buffer.duration;
+    if (first) fade.gain.setValueAtTime(1, when);
+    else {
+      fade.gain.setValueAtTime(0, when);
+      fade.gain.linearRampToValueAtTime(1, when + overlap);
+    }
+    fade.gain.setValueAtTime(1, end - overlap);
+    fade.gain.linearRampToValueAtTime(0, end);
+    src.connect(fade).connect(target);
+    src.start(when);
+    if (onRound) onRound();
+    return end - overlap; // dan begint de volgende
+  };
+  let next = playOnce(audioCtx.currentTime + 0.05, true);
+  setInterval(() => {
+    if (audioCtx.currentTime > next - 1.5) next = playOnce(next, false);
+  }, 400);
+}
+
+// Zet een geluidslaag zachter of harder, in zoveel seconden.
+function fadeTo(gainNode, volume, seconds) {
+  if (!gainNode) return;
+  const g = gainNode.gain;
+  const nu = audioCtx.currentTime;
+  g.cancelScheduledValues(nu);
+  g.setValueAtTime(g.value, nu);
+  g.linearRampToValueAtTime(volume, nu + seconds);
+}
+
+// Alleen vogels, ver weg: de enige achtergrond tijdens het gesprek met Pinto.
+// Ze lopen vanaf het begin onhoorbaar mee en komen op zodra de straat wegsterft.
+const VOGELS_BIJ_PINTO = 0.6;
+let birdsGain = null;
+let birdsWanted = 0; // de sterkte die de vogels moeten hebben zodra ze geladen zijn
+const birds = { loaded: false }; // voor het meetkastje (?diag)
+const birdsLoad = fetch("assets/vogels_ver.mp3")
+  .then((r) => (r.ok ? r.arrayBuffer() : null))
+  .catch(() => null);
+
+async function startBirds() {
+  try {
+    const data = await birdsLoad;
+    if (!data || !audioCtx) return;
+    const buffer = await audioCtx.decodeAudioData(data.slice(0));
+    birdsGain = audioCtx.createGain();
+    birdsGain.gain.setValueAtTime(birdsWanted, audioCtx.currentTime);
+    birdsGain.connect(audioCtx.destination);
+    loopSound(buffer, birdsGain, 2);
+    birds.loaded = true;
+  } catch (e) { /* geen vogels: dan is het stil achter Pinto */ }
+}
+
+// De achtergrond van het gesprek: de straat (kar, stemmen) helemaal weg, alleen vogels in de verte.
+let ambienceWanted = null; // als de straat nog niet geladen is, onthouden we wat hij moet worden
+function soundForPinto(on) {
+  ambienceWanted = on ? 0 : STRAAT_VOLUME;
+  birdsWanted = on ? VOGELS_BIJ_PINTO : 0;
+  fadeTo(ambienceGain, ambienceWanted, 2);
+  fadeTo(birdsGain, birdsWanted, on ? 4 : 2);
+}
+
+// iPhone: een webpagina is stil als het schuifje aan de zijkant op stil staat, tenzij de pagina zegt
+// dat het geluid bij het spel hoort (zoals bij een film). Dat doen we hier, binnen de tik op Begin.
+// Nieuwe iPhones kennen daar een instelling voor; op oudere helpt een onhoorbaar geluidje dat blijft lopen.
+function stilGeluidje() { // een halve seconde stilte als geluidsbestand
+  const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const tekst = (o, s) => [...s].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+  tekst(0, "RIFF"); v.setUint32(4, 36 + n, true); tekst(8, "WAVEfmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); tekst(36, "data"); v.setUint32(40, n, true);
+  b.fill(128, 44); // 128 is stilte bij dit soort bestand
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+const sound = { mode: "-" }; // voor het meetkastje (?diag)
+function unmutePhone() {
+  try {
+    if (navigator.audioSession) {
+      navigator.audioSession.type = "playback";
+      sound.mode = "playback";
+    } else {
+      const el = new Audio(stilGeluidje());
+      el.loop = true;
+      el.setAttribute("playsinline", "");
+      el.play().then(() => (sound.mode = "stil geluidje")).catch(() => (sound.mode = "stil geluidje geweigerd"));
+    }
+  } catch (e) { sound.mode = "mislukt"; }
+}
+
+// Valt het geluid stil (een telefoontje, een ander tabblad), dan start de volgende tik het weer.
+document.addEventListener("pointerdown", () => {
+  if (audioCtx && audioCtx.state !== "running" && !clock.paused) audioCtx.resume().catch(() => {});
+});
+
 async function startAmbience() {
   try {
+    unmutePhone();
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") await audioCtx.resume();
     loadVoices(); // de stem wacht niet op het straatgeluid
@@ -244,33 +344,12 @@ async function startAmbience() {
     const nu = audioCtx.currentTime;
     ambienceGain.gain.setValueAtTime(0, nu);
     ambienceGain.gain.setValueAtTime(0, Math.max(nu, begin + op));
-    ambienceGain.gain.linearRampToValueAtTime(STRAAT_VOLUME, Math.max(nu + 0.5, begin + vol));
+    if (ambienceWanted === null) ambienceGain.gain.linearRampToValueAtTime(STRAAT_VOLUME, Math.max(nu + 0.5, begin + vol));
+    else ambienceGain.gain.setValueAtTime(ambienceWanted, nu);
     ambienceGain.connect(audioCtx.destination);
 
-    // Speel het bestand één keer af vanaf "when"; fade in (behalve de eerste keer) en fade uit aan het eind.
-    const playOnce = (when, first) => {
-      const src = audioCtx.createBufferSource();
-      const fade = audioCtx.createGain();
-      src.buffer = buffer;
-      const end = when + buffer.duration;
-      if (first) fade.gain.setValueAtTime(1, when);
-      else {
-        fade.gain.setValueAtTime(0, when);
-        fade.gain.linearRampToValueAtTime(1, when + LUS_OVERGANG);
-      }
-      fade.gain.setValueAtTime(1, end - LUS_OVERGANG);
-      fade.gain.linearRampToValueAtTime(0, end);
-      src.connect(fade).connect(ambienceGain);
-      src.start(when);
-      ambience.loops++;
-      return end - LUS_OVERGANG; // dan begint de volgende
-    };
-
-    let next = playOnce(audioCtx.currentTime + 0.05, true);
-    // De klok van het geluid staat stil als het spel stilstaat (de gids), dus hierop plannen we.
-    setInterval(() => {
-      if (audioCtx.currentTime > next - 1.5) next = playOnce(next, false);
-    }, 400);
+    loopSound(buffer, ambienceGain, LUS_OVERGANG, () => ambience.loops++);
+    startBirds();
   } catch (e) {
     console.warn("Straatgeluid kon niet starten", e);
   }
@@ -348,15 +427,6 @@ function speak(key) {
   src.start();
   voiceNow = { src, gain };
   return buffer.duration;
-}
-
-// Straatgeluid zachter of harder zetten, bijvoorbeeld als Pinto spreekt.
-function ambienceTo(volume, seconds) {
-  if (!ambienceGain) return;
-  const g = ambienceGain.gain;
-  g.cancelScheduledValues(audioCtx.currentTime);
-  g.setValueAtTime(g.value, audioCtx.currentTime);
-  g.linearRampToValueAtTime(volume, audioCtx.currentTime + seconds);
 }
 
 // ---------- Camera ----------
@@ -589,7 +659,7 @@ async function play() {
 
   // Pinto verschijnt
   body.classList.add("pinto");
-  ambienceTo(STRAAT_BIJ_PINTO, 3); // de straat sterft weg terwijl Pinto in beeld komt
+  soundForPinto(true); // de straat sterft weg; alleen vogels in de verte blijven over
   await sleep(1200);
   state.met = true;
   await showCard("Daniel Pinto", t.cardText);
