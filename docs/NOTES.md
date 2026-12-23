@@ -97,7 +97,7 @@ Goal: a history game built step by step from paintings that stay paintings but f
 ## The narrator's voice (23 Dec 2026)
 - The maker recorded five narrator lines in one take (work/geluid/verteller_opening.mp3); work/stem.py cuts them into web/assets/stem/verteller_nl_1..5.mp3. The recording carried a longer text than the demo had, so the narrator lines in web/app.js now follow the recording: two lines became five, and the last one points to the Gids button.
 - Cut points come from measuring silences per 10 ms. A first pass per 50 ms missed the short first sound of line 3 and cut its start off; always measure fine before cutting.
-- The opening is now about 17 s longer: Pinto's first question comes about 46 s after Begin (measured without tapping ahead).
+- The opening is now about 15 s longer: Pinto's first question comes 46 s after Begin (measured without tapping ahead); before it was about 32 s (calculated from the old reading times, not measured).
 - A tap ahead, or the next line, fades out the line that is playing (stopVoice in web/app.js), so two voices never overlap.
 - The voice files are fetched when the page opens and decoded after the tap on Begin.
 - The girl with the bucket has no voice yet; her two lines are subtitles only.
