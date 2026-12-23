@@ -50,7 +50,7 @@
       "straat: " + street + (streetLost ? ", TEKENLAAG KWIJT" : "") +
         (st ? (streetMoves ? ", tekent (" + streetMoves + "/s)" : st.run ? ", TEKENT NIET" : ", gepauzeerd") +
               (st.vis ? "" : " [niet in beeld]") + (st.pace ? " [traag]" : "") : ""),
-      "versie: 23 dec d",
+      "versie: 23 dec e",
       "pinto: " + (p ? (p.lost ? "TEKENLAAG KWIJT" : document.body.classList.contains("pinto") ? (pintoMoves ? "beweegt (" + pintoMoves + "/s)" : "STAAT STIL") : "wacht tot hij in beeld is") : "levend portret NIET gestart"),
       lastError ? "fout: " + lastError : "fout: geen",
     ].join("\n");

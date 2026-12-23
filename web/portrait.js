@@ -1,13 +1,21 @@
 // Het levende portret van Pinto.
-// Het schilderij zelf blijft onaangetast; dit tekent het elke beeldje opnieuw met drie kleine bewegingen:
+// Het schilderij zelf blijft onaangetast; dit tekent het elke beeldje opnieuw met kleine bewegingen:
 //   1. ademen: borst en schouders rijzen en dalen heel licht
-//   2. knipperen: af en toe zakt het bovenooglid even over het oog
-//   3. lichtspel: het licht op zijn gezicht schuift en flakkert zacht, als zon door wolken
+//   2. lichtspel: het licht op zijn gezicht schuift en flakkert zacht, als zon door wolken
+//   3. knipperen: alleen als er een tweede schilderij met gesloten ogen is (zie CLOSED_EYES hieronder)
 // Werkt het niet op een toestel (geen WebGL), dan blijft het gewone stille portret staan.
 
 (function () {
   const img = document.querySelector("#pinto img");
   if (!img) return;
+
+  // Knipperen staat UIT zolang hier geen bestand staat.
+  // Twee pogingen om het ooglid met code te tekenen zagen er niet goed uit (de schaduw boven het oog
+  // schoof mee, of het ooglid werd een egaal bruin vlak). De goede oplossing is een tweede versie van
+  // hetzelfde schilderij met gesloten ogen: zelfde maat, zelfde uitsnede, alleen de ogen dicht.
+  // Zet dat bestand in web/assets en vul hier de naam in, bijvoorbeeld "assets/portret_pinto_ogen_dicht.webp".
+  // Het portret mengt dan rond de ogen even het gesloten schilderij in, van boven naar beneden.
+  const CLOSED_EYES = "";
 
   // Plek van de ogen in het schilderij, als deel van breedte en hoogte (0 tot 1).
   // cx, cy = midden van de oogopening; rx, ry = halve breedte en halve hoogte ervan.
@@ -28,27 +36,22 @@
     precision highp float;
     varying vec2 uv;
     uniform sampler2D tex;
+    uniform sampler2D tex2;  // hetzelfde schilderij met gesloten ogen, als dat er is
+    uniform float closed;    // 1 = er is een schilderij met gesloten ogen
     uniform float t;        // tijd in seconden
     uniform float blink;    // 0 = open, 1 = dicht
     uniform float speak;    // 0 tot 1: hij spreekt
     uniform vec4 eye0;      // cx, cy, rx, ry
     uniform vec4 eye1;
 
-    // Laat het bovenooglid over het oog zakken door het stukje huid er vlak boven uit te rekken.
-    // Geeft de nieuwe hoogte terug (x) en een schaduwlijntje voor de wimpers (y).
-    vec2 lid(vec2 q, vec4 e) {
-      float u = (q.x - e.x) / e.z;
-      if (abs(u) >= 1.0) return vec2(q.y, 0.0);
-      float u2 = u * u;
-      float half_h = e.w * sqrt(1.0 - u2 * u2);  // oogvorm: breed en vlak, spits in de hoeken
-      float top = e.y - half_h;                  // rand van het bovenooglid
-      float open = 2.0 * half_h * 1.12;          // hoogte van de oogopening, iets ruim genomen
-      float band = e.w * 1.0;                    // smalle strook ooglid die meerekt (blijft onder de wenkbrauw)
-      float from = top - band;
-      float to = top + blink * open;
-      float lash = blink * (1.0 - u2 * u2) * exp(-pow((q.y - to) / (e.w * 0.30), 2.0));
-      if (q.y <= from || q.y >= to) return vec2(q.y, lash);
-      return vec2(from + (q.y - from) * band / (band + blink * open), lash);
+    // Knipperen met een tweede schilderij (gesloten ogen): rond elk oog schuift het gesloten beeld
+    // van boven naar beneden over het open beeld. Geeft terug hoeveel van het gesloten beeld te zien is.
+    float lid(vec2 q, vec4 e) {
+      vec2 d = (q - e.xy) / (e.zw * vec2(1.5, 3.4));      // ruim om het oog heen
+      float inside = 1.0 - smoothstep(0.75, 1.0, length(d));
+      if (inside <= 0.0 || blink <= 0.0) return 0.0;
+      float edge = -1.0 + blink * 2.3;                     // de rand van het ooglid, van boven (-1) naar onder (+1)
+      return inside * (1.0 - smoothstep(edge - 0.18, edge + 0.18, d.y));
     }
 
     void main() {
@@ -65,16 +68,14 @@
       q.x += speak * 0.0012 * sin(t * 2.3) * (1.0 - body);
       q.y += speak * 0.0010 * sin(t * 3.1 + 1.0) * (1.0 - body);
 
-      // 2. Knipperen
-      vec2 l0 = lid(q, eye0);
-      q.y = l0.x;
-      vec2 l1 = lid(q, eye1);
-      q.y = l1.x;
-
+      // Knipperen (alleen met een tweede schilderij)
       vec3 c = texture2D(tex, q).rgb;
-      c *= 1.0 - 0.38 * max(l0.y, l1.y);
+      if (closed > 0.5) {
+        float m = max(lid(q, eye0), lid(q, eye1));
+        if (m > 0.0) c = mix(c, texture2D(tex2, q).rgb, m);
+      }
 
-      // 3. Lichtspel: een warme lichtvlek die langzaam schuift en zacht flakkert.
+      // 2. Lichtspel: een warme lichtvlek die langzaam schuift en zacht flakkert.
       vec2 lp = vec2(0.40 + 0.05 * sin(t * 0.23), 0.22 + 0.03 * sin(t * 0.31 + 2.0));
       vec2 d = (uv - lp) * vec2(1.0, 1.33);
       float spot = exp(-dot(d, d) / 0.060);
@@ -128,6 +129,24 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
 
     const U = (n) => gl.getUniformLocation(prog, n);
+    gl.uniform1i(U("tex"), 0);
+    gl.uniform1i(U("tex2"), 1);
+    gl.uniform1f(U("closed"), 0);
+    if (CLOSED_EYES) {
+      const shut = new Image();
+      shut.onload = () => {
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, shut);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1f(U("closed"), 1);
+      };
+      shut.src = CLOSED_EYES;
+    }
     const uT = U("t"), uBlink = U("blink"), uSpeak = U("speak");
     gl.uniform4f(U("eye0"), EYES[0].cx, EYES[0].cy, EYES[0].rx, EYES[0].ry);
     gl.uniform4f(U("eye1"), EYES[1].cx, EYES[1].cy, EYES[1].rx, EYES[1].ry);
