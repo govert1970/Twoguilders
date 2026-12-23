@@ -235,7 +235,7 @@ async function startAmbience() {
   }
 }
 
-// ---------- De stemmen van Pinto en de verteller ----------
+// ---------- De stemmen van Pinto, de verteller en het meisje met de emmer ----------
 // De vaste zinnen zijn vooraf opgenomen (work/stem.py knipt ze uit de opnamen van de maker).
 // Alleen in het Nederlands; in het Engels is er nog geen stem en blijft het bij ondertitels.
 const VOICE = {
@@ -251,6 +251,8 @@ const VOICE = {
     narrator3: "verteller_nl_3",
     narrator4: "verteller_nl_4",
     narrator5: "verteller_nl_5",
+    girl1: "meisje_nl_1",
+    girl2: "meisje_nl_2",
   },
 };
 const STEM_VOLUME = 1.0;
@@ -538,11 +540,11 @@ async function play() {
   for (const [i, line] of t.narrator.entries()) await say("", line, { narrator: true, voice: "narrator" + (i + 1) });
 
   // Het meisje met de emmer noemt Pinto voordat je hem ziet
-  await say(t.girlName, t.girl[0]);
+  await say(t.girlName, t.girl[0], { voice: "girl1" });
 
   // De camera zoomt in op Pinto, die bij de stoep staat te praten
   // terwijl het meisje over hem vertelt
-  await Promise.all([say(t.girlName, t.girl[1]), zoomTo(PINTO_SPOT, 5000)]);
+  await Promise.all([say(t.girlName, t.girl[1], { voice: "girl2" }), zoomTo(PINTO_SPOT, 5000)]);
 
   // Pinto verschijnt
   body.classList.add("pinto");
