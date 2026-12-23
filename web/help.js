@@ -1,9 +1,9 @@
-// De uitlegknop. Zet het spel stil en geeft een kort, vast antwoord (geen AI, dus geen kosten).
+// De gids (de knop rechtsboven). Zet het spel stil en geeft een kort, vast antwoord (geen AI, dus geen kosten).
 // Pinto merkt er niets van: na het sluiten gaat de scène verder waar hij was.
 (function () {
   const HELP = {
     nl: {
-      open: "Uitleg",
+      open: "Gids",
       title: "Het spel staat stil",
       close: "Terug naar 1650",
       who: "Wie is dit?",
@@ -23,7 +23,7 @@
       },
     },
     en: {
-      open: "Help",
+      open: "Guide",
       title: "The game is paused",
       close: "Back to 1650",
       who: "Who is this?",
@@ -87,7 +87,8 @@
       all[(i + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
     }
   });
-  const label = () => $("help-open").setAttribute("aria-label", HELP[state.lang].open);
+  // Op de knop staat het woord zelf ("Gids"); een vraagteken was niet duidelijk genoeg.
+  const label = () => { $("help-open").textContent = HELP[state.lang].open; };
   $("begin").addEventListener("click", label);
 
   window.uitleg = { log };

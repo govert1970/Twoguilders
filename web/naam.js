@@ -45,7 +45,6 @@
     ["dave davy", "David"],
     ["dan danny daan", "Daniel"],
     ["sam sammy", "Samuel"],
-    ["ben benny", "Benjamin"],
     ["joe joey josef jozef jose josé joep", "Joseph"],
     ["alex lex xander", "Alexander"],
     ["chris kris christian", "Christiaan"],
@@ -64,6 +63,58 @@
     ["leonard leonardo leen", "Leendert"],
     ["bas", "Bastiaan"],
     ["sebas", "Sebastiaan"],
+    ["mitchell chiel giel", "Michiel"],
+    ["yannick yann jannes jens jannick ivan evan ian giovanni gianni", "Jan"],
+    ["pim wilhelm", "Willem"],
+    ["claus", "Klaas"],
+    ["nicolai nikolai", "Nicolaas"],
+    ["niels nils corneel", "Cornelis"],
+    ["herman hermanus hermann", "Harmen"],
+    ["hendrikus henny hennie", "Hendrik"],
+    ["gerhard gerardus gerry gerrie", "Gerrit"],
+    ["jos", "Joseph"],
+    ["jurgen jurjen jorgen jürgen", "Jurriaan"],
+    ["jordi jordy joeri yuri juri youri", "Joris"],
+    ["walter", "Wouter"],
+    ["toine twan toon tonnie tonny antonie antonius", "Anthonie"],
+    ["franciscus", "Frans"],
+    ["ludo ludovic ludwig", "Lodewijk"],
+    ["marten mart", "Maarten"],
+    ["flip", "Filip"],
+    ["rudi rudy", "Roelof"],
+    ["roger", "Rogier"],
+    ["siem", "Simon"],
+    ["sjaak jacco", "Jacob"],
+    ["bernard bernd bernhard berend bernardus", "Barend"],
+    ["arnold arnoud arnout arno", "Arend"],
+    ["everhard eberhard", "Evert"],
+    ["godfried gottfried", "Govert"],
+    ["huub huib", "Hubert"],
+    ["rens", "Laurens"],
+    ["lennart lennard leonardus", "Leendert"],
+    ["marcel", "Marcelis"],
+    ["mats", "Matthijs"],
+    ["rainier reinder", "Reinier"],
+    ["guus gus august augustus", "Augustijn"],
+    ["dennis denis", "Denijs"],
+    ["jeremy jeremia jeremie", "Jeremias"],
+    ["jerome jerôme", "Jeroen"],
+    ["joshua josh", "Josua"],
+    ["tim timo timothy", "Timotheus"],
+    ["oliver", "Olivier"],
+    ["florian", "Floris"],
+    ["justus justin", "Joost"],
+    ["gilles giles", "Gillis"],
+    ["koenraad conrad konrad", "Koenraad"],
+    ["maurice mauritz morris", "Maurits"],
+    ["maximilian maximiliaan", "Maximiliaan"],
+    ["julian", "Juliaan"],
+    ["valentin", "Valentijn"],
+    ["vince", "Vincent"],
+    ["joachim jochum", "Jochem"],
+    ["marijn rinus marin marino", "Marinus"],
+    ["sebastian sebastien", "Sebastiaan"],
+    ["bastian", "Bastiaan"],
   ]);
 
   const TEGENHANGER_VROUW = lijst([
@@ -77,7 +128,7 @@
     ["sarah saar sally", "Sara"],
     ["susan suzanne suzan sue suzy susie suus suze", "Susanna"],
     ["helen heleen ellen elena helene hélène", "Helena"],
-    ["christine kristina kirsten christa kristin chris tina tineke", "Christina"],
+    ["christine kristina kirsten christa kristin chris", "Christina"],
     ["corrie corry cor nel nelly nellie corine corinne", "Cornelia"],
     ["petra", "Petronella"],
     ["wilma mina willy wil willemien wilhelmina", "Willemijn"],
@@ -101,6 +152,30 @@
     ["josephine josefien josefine josien josje", "Josina"],
     ["celine cilia", "Cecilia"],
     ["deborah debbie debby", "Debora"],
+    ["nora noor eleonore eleonora eleanor elinor leonore", "Leonora"],
+    ["isa isabel isabelle bella", "Isabella"],
+    ["ank hanna hannah hanne", "Anna"],
+    ["marieke marijke mieke maaike mariska marjan", "Marritje"],
+    ["catrien katrijn kaatje cato trijn", "Katrien"],
+    ["nelleke neel corneline", "Cornelia"],
+    ["bep betsy betje elsbeth liesje liesbet lijsbet", "Lijsbeth"],
+    ["femke fem femmy", "Femmetje"],
+    ["janneke jannie janny jantine janna jana jenny jennie", "Jannetje"],
+    ["jet jetty hetty hennie henny", "Hendrikje"],
+    ["hilda hilde hilly hillegonda", "Hillegond"],
+    ["nicole nicolette nicolien nikki nicky klazien", "Klaasje"],
+    ["martine martina", "Maartje"],
+    ["pieternella pien peet", "Petronella"],
+    ["mien mientje mijntje", "Willemijn"],
+    ["gerarda gerdien gerrie gerry geraldine", "Gerritje"],
+    ["antonia antoinette tonny tonnie", "Teuntje"],
+    ["barbra babette", "Barbara"],
+    ["cecile cécile cecily cecilie", "Cecilia"],
+    ["doortje dorothee", "Dorothea"],
+    ["agatha agaath agathe", "Aagje"],
+    ["megan", "Margriet"],
+    ["sarie saartje", "Sara"],
+    ["stien christien christel kristel christiane", "Christina"],
   ]);
 
   // ---------- Lijst 2: oude schrijfwijzen ----------
@@ -113,13 +188,20 @@
     sebastiaan: "Sebastiaen", bastiaan: "Bastiaen", karel: "Carel", kasper: "Casper", kornelis: "Cornelis",
     jakob: "Jacob", isaak: "Isaac", izaak: "Isaac", simon: "Sijmon", reinier: "Reynier", matthijs: "Mathijs",
     hubert: ["Huybert", "Huibert"], filip: ["Philips", "Filips"], philip: ["Philips", "Filips"], tomas: "Thomas",
-    lodewijk: "Lodewijck",
+    lodewijk: "Lodewijck", barend: ["Barent", "Barend"], arend: ["Arent", "Arend"], diederik: "Diederick",
+    koenraad: ["Coenraet", "Koenraad"], koen: "Coen", juliaan: "Juliaen", jurriaan: "Jurriaen",
+    maximiliaan: "Maximiliaen",
     // vrouwen
+    hendrikje: "Hendrickje", dirkje: "Dirckje", aaltje: "Aeltje", aagje: "Aechje",
+    katrien: ["Catrijn", "Katrijn"], katharina: "Catharina", klara: "Clara", kornelia: "Cornelia",
+    jakoba: "Jacoba", elizabeth: "Elisabeth", ester: "Esther", geertruid: "Geertruyd",
+    maartje: "Maertje", klaasje: "Claesje",
+  };
+
+  // Deze gelden alleen bij een vrouw. Anne en Sanne zijn in Friesland ook mannennamen; die blijven dan staan.
+  const OUD_VROUW = {
     sanne: ["Sanna", "Sanna"], susanne: ["Susanna", "Susanna"], anne: ["Anna", "Anna"],
-    johanne: ["Johanna", "Johanna"], hendrikje: "Hendrickje", dirkje: "Dirckje", aaltje: "Aeltje",
-    aagje: "Aechje", katrien: ["Catrijn", "Katrijn"], katharina: "Catharina", klara: "Clara",
-    kornelia: "Cornelia", jakoba: "Jacoba", sofie: ["Sophia", "Sophia"], sophie: ["Sophia", "Sophia"],
-    elizabeth: "Elisabeth", ester: "Esther", geertruid: "Geertruyd",
+    johanne: ["Johanna", "Johanna"], sofie: ["Sophia", "Sophia"], sophie: ["Sophia", "Sophia"],
   };
 
   const LETTERS = /[\p{L}][\p{L}'’-]*/gu;
@@ -137,7 +219,8 @@
     const schoon = hoofdletter(naam);
     const tegenhanger = (geslacht === "vrouw" ? TEGENHANGER_VROUW : TEGENHANGER_MAN)[schoon.toLocaleLowerCase("nl")];
     const basis = tegenhanger || schoon;
-    const oud = OUD[basis.toLocaleLowerCase("nl")];
+    const sleutel = basis.toLocaleLowerCase("nl");
+    const oud = (geslacht === "vrouw" && OUD_VROUW[sleutel]) || OUD[sleutel];
     if (Array.isArray(oud)) return { toon: oud[0], spreek: oud[1] };
     return { toon: oud || basis, spreek: basis };
   }
