@@ -101,3 +101,6 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - A tap ahead, or the next line, fades out the line that is playing (stopVoice in web/app.js), so two voices never overlap.
 - The voice files are fetched when the page opens and decoded after the tap on Begin.
 - The girl with the bucket has no voice yet; her two lines are subtitles only.
+
+## Silence behind Pinto (23 Dec 2026)
+- The maker heard the street sound repeat while Pinto talks. The street now fades out over 3 s when Pinto comes into view and stays silent during the conversation (STRAAT_BIJ_PINTO = 0 in web/app.js). It keeps running silently, so it can fade back in when the street returns at the end of the scene.
