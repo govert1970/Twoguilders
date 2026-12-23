@@ -16,7 +16,17 @@ const TEXT = {
     answer: "Typ je antwoord",
     edit: "Wijzig",
     place: "Breestraat, Amsterdam<br>maandag 25 april 1650",
-    narrator: "Je komt aan in de Breestraat. In je zak: twee gulden, en verder niets.", // VOORLOPIG
+    // Context vooraf (inhoudsthread, 23 dec): een testspeler wist niet wie Pinto was.
+    narrator: [
+      "Je hebt twee gulden op zak, genoeg voor ongeveer een week. Je kent hier niemand.",
+      "Zoek voor vanavond werk en een bed.",
+    ],
+    girlName: "Meisje met emmer",
+    girl: [
+      "Zoek je werk? Vraag het aan Pinto, in dat hoekhuis.",
+      "Hij handelt in tabak. Hij zegt niet veel, maar hij let goed op.",
+    ],
+    cardText: "Handelt in tabak. Hij kan je werk geven.",
     // Govert, 23 dec: Pinto vraagt eerst de naam en daarna gewoon naar de naam van de vader. Formulering VOORLOPIG.
     first: "Jou ken ik niet. Hoe heet je?",
     askFather: "En hoe heet je vader?",
@@ -38,8 +48,17 @@ const TEXT = {
     answer: "Type your answer",
     edit: "Change",
     place: "Breestraat, Amsterdam<br>Monday 25 April 1650",
-    narrator: "You arrive in the Breestraat. In your pocket: two guilders, and nothing more.",
-    first: "You I do not know. What is your name?",
+    narrator: [
+      "You have two guilders in your pocket, enough for about a week. You know nobody here.",
+      "Find work and a bed for tonight.",
+    ],
+    girlName: "Girl with bucket",
+    girl: [
+      "Looking for work? Ask Pinto, in that corner house.",
+      "He trades in tobacco. He doesn't say much, but he pays attention.",
+    ],
+    cardText: "Trades in tobacco. He can give you work.",
+    first: "I don't know you. What is your name?",
     askFather: "And what is your father's name?",
     askFrom: "Where do you come from?",
     nameLine: "Then here your name is {naam}.",
@@ -52,10 +71,42 @@ const TEXT = {
 
 // Alles wat de demo over de speler weet. Staat alleen in het geheugen van dit tabblad:
 // na "Opnieuw" of het sluiten van de pagina is het weg. Er wordt niets bewaard of verstuurd.
-const state = { lang: "nl", who: null, name: null };
+const state = { lang: "nl", who: null, name: null, met: false };
 
 const $ = (id) => document.getElementById(id);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- De spelklok ----------
+// Alles in de scène wacht op deze klok. Zo kan de uitlegknop het spel echt stilzetten,
+// en kan een speler in de opening doortikken.
+const clock = { paused: false, skippable: false, waits: new Set() };
+
+function sleep(ms) {
+  return new Promise((resolve) => {
+    const w = { left: ms, started: 0, id: 0 };
+    w.done = () => { clearTimeout(w.id); clock.waits.delete(w); resolve(); };
+    w.run = () => { w.started = performance.now(); w.id = setTimeout(w.done, w.left); };
+    w.halt = () => { clearTimeout(w.id); w.left = Math.max(0, w.left - (performance.now() - w.started)); };
+    clock.waits.add(w);
+    if (!clock.paused) w.run();
+  });
+}
+
+function pauseGame(on) {
+  if (clock.paused === on) return;
+  clock.paused = on;
+  clock.waits.forEach((w) => (on ? w.halt() : w.run()));
+  document.body.classList.toggle("paused", on);
+  if (audioCtx) (on ? audioCtx.suspend() : audioCtx.resume()).catch(() => {});
+  applyStreet();
+}
+
+// Doortikken: een tik op het beeld springt naar de volgende zin. Alleen in de opening.
+let skipZoom = false;
+document.addEventListener("click", (e) => {
+  if (!clock.skippable || clock.paused || e.target.closest("button, form, #help")) return;
+  skipZoom = true;
+  [...clock.waits].forEach((w) => w.done());
+});
 const body = document.body;
 
 // ---------- Taalkeuze ----------
@@ -160,10 +211,14 @@ async function zoomTo(target, ms) {
   const sc = window.scene;
   if (!sc || !sc.cam) { await sleep(ms); return; } // geen levend schilderij: gewoon wachten
   const from = { ...sc.cam };
-  const t0 = performance.now();
+  let last = performance.now();
+  let past = 0;
+  skipZoom = false;
   await new Promise((done) => {
     const tick = (now) => {
-      const u = Math.min(1, (now - t0) / ms);
+      if (!clock.paused) past += Math.max(0, now - last);
+      last = now;
+      const u = skipZoom ? 1 : Math.min(1, past / ms);
       const e = u * u * (3 - 2 * u); // rustig op gang, rustig tot stilstand
       sc.cam.z = from.z + (target.z - from.z) * e;
       sc.cam.x = from.x + (target.x - from.x) * e;
@@ -177,11 +232,9 @@ async function zoomTo(target, ms) {
 
 // ---------- De figuren in de straat ----------
 // Het schilderij is breed. Op een staande telefoon zie je alleen het middelste deel, en de man met de kar
-// en het meisje met de emmer lopen daar maar af en toe doorheen. Daarom zet de demo ze bij Begin zo neer
-// dat ze allebei langskomen in de seconden voordat de camera naar Pinto gaat:
-// het meisje loopt in de eerste seconden van links naar rechts door beeld, de kar loopt intussen naar links
-// en is na ongeveer 10 seconden uit beeld. Als de vertellerszin verschijnt (na ongeveer 9 seconden) is het
-// beeld dus weer rustig. (Gemeten op een scherm van 390 x 844.)
+// en het meisje met de emmer lopen daar maar af en toe doorheen. Daarom zet de demo ze bij Begin zo neer:
+// de kar loopt in de eerste seconden naar links uit beeld, en het meisje begint ver links buiten beeld.
+// Zij loopt dan door het beeld op het moment dat ze de speler naar Pinto stuurt (na ongeveer 15 seconden).
 // Op een breed scherm (laptop) is het hele schilderij te zien en blijft alles zoals het is.
 async function placeFolk() {
   try { await window.ready; } catch (e) { return; }
@@ -191,13 +244,16 @@ async function placeFolk() {
   const half = 1000 * Math.min(1, window.innerWidth / window.innerHeight / 1.5);
   if (half > 600) return;
   const cartX = 1000 + half * 0.33;                      // de kar loopt naar links, 42 eenheden per seconde
-  const maidX = Math.max(-70, 1000 - half - 110);         // het meisje staat net links buiten beeld en loopt naar rechts
+  const maidX = -70;                                      // begin van haar pad; ze loopt naar rechts
   sc.who(maidX, cartX);
 }
 
 // De straat hoeft niet te tekenen als Pinto het hele scherm vult; dat spaart de batterij.
-function pauseStreet(on) {
-  if (window.scene && window.scene.pause) window.scene.pause(on);
+// Hij staat ook stil zolang de uitleg open is.
+let streetHidden = false;
+function pauseStreet(on) { streetHidden = on; applyStreet(); }
+function applyStreet() {
+  if (window.scene && window.scene.pause) window.scene.pause(streetHidden || clock.paused);
 }
 
 // ---------- Ondertitels ----------
@@ -240,6 +296,18 @@ async function say(name, line, { narrator = false, speech = line } = {}) {
   // Zonder stem: lees-tijd op basis van de lengte. Straks: zolang de stem duurt.
   await sleep(readingTime(line));
   await hideLine();
+}
+
+// Naamkaartje: vier seconden wie dit is, daarna is het weer weg.
+async function showCard(name, text) {
+  $("card-name").textContent = name;
+  $("card-text").textContent = text;
+  $("namecard").classList.add("show");
+  body.classList.add("line");
+  await sleep(4000);
+  $("namecard").classList.remove("show");
+  body.classList.remove("line");
+  await sleep(600);
 }
 
 // ---------- Vraag en antwoord ----------
@@ -341,33 +409,46 @@ async function play() {
   const t = TEXT[state.lang];
 
   // Aankomst
-  await sleep(2500);
+  clock.skippable = true;
+  await sleep(1000);
   $("place").innerHTML = t.place;
   $("place").classList.add("show");
   body.classList.add("line");
-  await sleep(5000);
+  await sleep(3000);
   $("place").classList.remove("show");
   body.classList.remove("line");
-  await sleep(1500);
+  await sleep(900);
 
-  // Verteller
-  await say("", t.narrator, { narrator: true });
-  await sleep(800);
+  // Verteller: wat heb je, en wat zoek je?
+  for (const line of t.narrator) await say("", line, { narrator: true });
+
+  // Het meisje met de emmer noemt Pinto voordat je hem ziet
+  await say(t.girlName, t.girl[0]);
 
   // De camera zoomt in op Pinto, die bij de stoep staat te praten
-  await zoomTo(PINTO_SPOT, 6000);
-  await sleep(600);
+  // terwijl het meisje over hem vertelt
+  await Promise.all([say(t.girlName, t.girl[1]), zoomTo(PINTO_SPOT, 5000)]);
 
   // Pinto verschijnt
   body.classList.add("pinto");
   ambienceTo(0.25, 2);
-  await sleep(2600);
+  await sleep(1200);
+  state.met = true;
+  await showCard("Daniel Pinto", t.cardText);
+  clock.skippable = false;
+  await sleep(300);
   pauseStreet(true); // de straat is nu uit beeld
 
   // Pinto vraagt wie je bent en geeft je een naam van 1650
   await askName(t);
 
-  // Hier begint in stap 3 het vrije gesprek.
+  // Hier begint in stap 3 het vrije gesprek. Tot die tijd eindigt de demo met Pinto's slotzin,
+  // zodat de speler krijgt wat de opening beloofde: werk.
+  const end = closingLine();
+  body.classList.add("speaking");
+  showLine("Daniel Pinto", end.line);
+  await sleep(readingTime(end.line));
+  body.classList.remove("speaking");
   body.classList.add("done");
 }
 

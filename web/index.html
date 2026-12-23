@@ -46,6 +46,9 @@
 
 <div id="shade"></div>
 
+<!-- Naamkaartje: wie is dit? Verschijnt even als iemand in beeld komt. -->
+<div id="namecard"><strong id="card-name"></strong><span id="card-text"></span></div>
+
 <div id="subtitle"><span class="name"></span><span class="line"></span></div>
 
 <!-- De naam van de speler in 1650 -->
@@ -66,10 +69,26 @@
 
 <button id="again">Opnieuw</button>
 
+<!-- Uitleg: het spel staat stil zolang dit open is (help.js) -->
+<button id="help-open" type="button" aria-haspopup="dialog" aria-label="Uitleg">?</button>
+<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div id="help-panel">
+    <p id="help-title"></p>
+    <div id="help-questions">
+      <button type="button" data-help="who"></button>
+      <button type="button" data-help="what"></button>
+      <button type="button" data-help="real"></button>
+    </div>
+    <p id="help-answer" aria-live="polite"></p>
+    <button id="help-close" type="button"></button>
+  </div>
+</div>
+
 <script src="assets.js"></script>
 <script src="scene.js"></script>
 <script src="naam.js"></script>
 <script src="app.js"></script>
+<script src="help.js"></script>
 <script src="portrait.js"></script>
 <script src="diag.js"></script>
 </body>

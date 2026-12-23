@@ -329,7 +329,7 @@ body.named #playername { opacity: 1; pointer-events: auto; }
 /* ---------- Opnieuw ---------- */
 #again {
   position: fixed;
-  right: 1rem;
+  right: 4.6rem;
   top: calc(1rem + env(safe-area-inset-top));
   font: inherit;
   font-size: 0.9rem;
@@ -337,6 +337,7 @@ body.named #playername { opacity: 1; pointer-events: auto; }
   background: rgba(20, 16, 11, 0.55);
   border: 1px solid rgba(239, 227, 200, 0.3);
   border-radius: 999px;
+  min-height: 44px;
   padding: 0.4rem 0.9rem;
   opacity: 0;
   pointer-events: none;
@@ -344,6 +345,87 @@ body.named #playername { opacity: 1; pointer-events: auto; }
 }
 body.done #again { opacity: 1; pointer-events: auto; }
 
+
+/* ---------- Naamkaartje ---------- */
+#namecard {
+  position: fixed;
+  left: 6%;
+  right: 6%;
+  bottom: calc(3rem + env(safe-area-inset-bottom));
+  text-align: center;
+  text-shadow: 0 1px 3px #000, 0 0 16px #000, 0 0 30px #000;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+#namecard.show { opacity: 1; }
+#namecard strong { display: block; font-weight: normal; font-size: 1.9rem; color: var(--gold); }
+#namecard span { font-size: 1.15rem; line-height: 1.45; }
+
+/* ---------- Uitleg ---------- */
+#help-open {
+  position: fixed;
+  right: 1rem;
+  top: calc(1rem + env(safe-area-inset-top));
+  width: 44px;
+  height: 44px;
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--paper);
+  background: rgba(20, 16, 11, 0.65);
+  border: 1px solid rgba(239, 227, 200, 0.45);
+  border-radius: 50%;
+  padding: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s ease;
+}
+body.playing #help-open { opacity: 1; visibility: visible; }
+#help[hidden] { display: none; }
+#help {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  padding: 1.2rem;
+  overflow-y: auto;
+  background: rgba(10, 7, 3, 0.72);
+}
+#help-panel {
+  margin: auto;
+  width: 100%;
+  max-width: 26rem;
+  padding: 1.4rem 1.3rem;
+  background: var(--ink);
+  border: 1px solid rgba(201, 163, 90, 0.55);
+  border-radius: 14px;
+}
+#help-title { margin: 0 0 1rem; font-style: italic; text-align: center; opacity: 0.8; }
+#help-questions { display: flex; flex-direction: column; gap: 0.5rem; }
+#help-questions button {
+  font: inherit;
+  font-size: 1.1rem;
+  min-height: 44px;
+  color: var(--paper);
+  background: none;
+  border: 1px solid rgba(239, 227, 200, 0.35);
+  border-radius: 999px;
+}
+#help-questions button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+#help-answer { margin: 1.1rem 0; min-height: 7.3em; font-size: 1.1rem; line-height: 1.45; }
+#help-close {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: var(--gold);
+  border: none;
+  border-radius: 999px;
+}
+body.paused #pinto img, body.paused #pinto canvas, body.paused #glow { animation-play-state: paused !important; }
 
 /* ---------- Brede schermen (laptop): Pinto als staand portret in het midden ---------- */
 @media (min-aspect-ratio: 4/5) {
