@@ -2,20 +2,19 @@
 // Het schilderij zelf blijft onaangetast; dit tekent het elke beeldje opnieuw met kleine bewegingen:
 //   1. ademen: borst en schouders rijzen en dalen heel licht
 //   2. lichtspel: het licht op zijn gezicht schuift en flakkert zacht, als zon door wolken
-//   3. knipperen: alleen als er een tweede schilderij met gesloten ogen is (zie CLOSED_EYES hieronder)
+//   3. knipperen: met een tweede schilderij waarop zijn ogen dicht zijn (zie CLOSED_EYES hieronder)
 // Werkt het niet op een toestel (geen WebGL), dan blijft het gewone stille portret staan.
 
 (function () {
   const img = document.querySelector("#pinto img");
   if (!img) return;
 
-  // Knipperen staat UIT zolang hier geen bestand staat.
-  // Twee pogingen om het ooglid met code te tekenen zagen er niet goed uit (de schaduw boven het oog
-  // schoof mee, of het ooglid werd een egaal bruin vlak). De goede oplossing is een tweede versie van
-  // hetzelfde schilderij met gesloten ogen: zelfde maat, zelfde uitsnede, alleen de ogen dicht.
-  // Zet dat bestand in web/assets en vul hier de naam in, bijvoorbeeld "assets/portret_pinto_ogen_dicht.webp".
-  // Het portret mengt dan rond de ogen even het gesloten schilderij in, van boven naar beneden.
-  const CLOSED_EYES = "";
+  // Knipperen gebeurt met een tweede versie van hetzelfde schilderij, met gesloten ogen.
+  // (Twee pogingen om het ooglid met code te tekenen zagen er niet goed uit.)
+  // Het tweede schilderij is door de maker in ChatGPT gemaakt en daarna op het eerste gelegd en op kleur
+  // gebracht (work/ogen_dicht.py). Rond de ogen schuift het gesloten beeld van boven naar beneden over het
+  // open beeld. Staat hier geen bestand, dan knippert hij niet.
+  const CLOSED_EYES = "assets/portret_pinto_ogen_dicht.webp";
 
   // Plek van de ogen in het schilderij, als deel van breedte en hoogte (0 tot 1).
   // cx, cy = midden van de oogopening; rx, ry = halve breedte en halve hoogte ervan.
@@ -47,7 +46,7 @@
     // Knipperen met een tweede schilderij (gesloten ogen): rond elk oog schuift het gesloten beeld
     // van boven naar beneden over het open beeld. Geeft terug hoeveel van het gesloten beeld te zien is.
     float lid(vec2 q, vec4 e) {
-      vec2 d = (q - e.xy) / (e.zw * vec2(1.5, 3.4));      // ruim om het oog heen
+      vec2 d = (q - e.xy) / (e.zw * vec2(1.7, 4.0));      // ruim om het oog heen
       float inside = 1.0 - smoothstep(0.75, 1.0, length(d));
       if (inside <= 0.0 || blink <= 0.0) return 0.0;
       float edge = -1.0 + blink * 2.3;                     // de rand van het ooglid, van boven (-1) naar onder (+1)

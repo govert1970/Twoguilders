@@ -75,3 +75,8 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - The maker chose to grow the fixed lists rather than ask AI: 576 names of today now have a counterpart of 1650 (308 for men, 268 for women). A name without counterpart still stays as it is.
 - Spellings that turn one name into another (Anne -> Anna, Sanne -> Sanna) apply to women only (OUD_VROUW): Anne is also a man's name in Friesland.
 - The round "?" button at the top right now carries the word "Gids" ("Guide" in English); the maker found the question mark unclear.
+
+## Blinking is back, with a second painting (23 Dec 2026)
+- The maker made a closed-eyes version of Pinto's portrait in ChatGPT. It matched the open-eyes painting almost exactly (measured shift under one pixel); work/ogen_dicht.py lays it on the first painting, matches the colour on the skin around the eyes and writes web/assets/portret_pinto_ogen_dicht.webp.
+- web/portrait.js blends that painting in around the eyes only, wiping from the top, for a bit over 0.4 s every 3 to 7 s. Nothing above the eyes moves.
+- A new portrait of Pinto needs a new closed-eyes version and new eye positions (EYES).
