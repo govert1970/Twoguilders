@@ -181,7 +181,7 @@ document.querySelectorAll("#who button").forEach((btn) => {
 // waarin het einde wegzakt en het begin opkomt. Zo hoor je niet waar het opnieuw begint, ook niet op een iPhone.
 // Geluid mag pas starten na een tik van de speler; daarom begint het bij Begin en niet op het startscherm.
 const STRAAT_VOLUME = 0.6;   // gewone sterkte. Het bestand zelf is al zacht afgesteld.
-const STRAAT_BIJ_PINTO = 0.25; // zachter zodra Pinto in beeld is
+const STRAAT_BIJ_PINTO = 0;  // stil zodra Pinto in beeld is: bij een lang gesprek ga je anders horen dat het geluid zich herhaalt
 const LUS_OVERGANG = 3;      // seconden
 
 let audioCtx = null;
@@ -546,7 +546,7 @@ async function play() {
 
   // Pinto verschijnt
   body.classList.add("pinto");
-  ambienceTo(STRAAT_BIJ_PINTO, 2);
+  ambienceTo(STRAAT_BIJ_PINTO, 3); // de straat sterft weg terwijl Pinto in beeld komt
   await sleep(1200);
   state.met = true;
   await showCard("Daniel Pinto", t.cardText);
