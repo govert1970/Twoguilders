@@ -99,3 +99,16 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar',
                 '-c:a', 'libmp3lame', '-b:a', '112k', 'web/assets/straatgeluid.mp3'],
                input=mix.astype(np.float32).tobytes(), check=True)
 print('geschreven: web/assets/straatgeluid.mp3')
+
+# ---------- Alleen de vogels, in de verte ----------
+# Klinkt tijdens het gesprek met Pinto, als de straat (kar, stemmen) stil is.
+# De hoogste tonen gaan eraf: zo klinkt iets wat ver weg is. De sterkte in het spel is VOGELS_BIJ_PINTO in web/app.js.
+VER_LUFS = -36.0        # gemiddelde luidheid van het bestand
+VER_DOF = 6000          # Hz: alles daarboven wordt afgezwakt
+ver = aan_elkaar([v] * 4, 2.0)   # vier keer de opname van 19 s aan elkaar: ruim een minuut
+i0, lra, piek = luidheid(ver)
+ver *= db(VER_LUFS - i0)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-',
+                '-af', 'lowpass=f=%d' % VER_DOF, '-c:a', 'libmp3lame', '-b:a', '96k', 'web/assets/vogels_ver.mp3'],
+               input=ver.astype(np.float32).tobytes(), check=True)
+print('geschreven: web/assets/vogels_ver.mp3, %.1f s' % (len(ver) / SR))

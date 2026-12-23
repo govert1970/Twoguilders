@@ -115,3 +115,9 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - The file is loud (-12.6 LUFS), so it plays at 0.4. Nobody has judged the balance by ear yet.
 - If the music file fails to load, the street starts at once as before.
 - The other 50 s of the piece are unused.
+
+## Birds behind Pinto, and sound on a silenced iPhone (23 Dec 2026)
+- The maker wants no cart or street voices while Pinto talks, only birds, far away and very soft. work/geluid.py now also writes web/assets/vogels_ver.mp3 (birds only, 70 s, -36 LUFS, highs above 6 kHz cut so they sound distant). It runs silently from the start and fades in over 4 s when Pinto appears, while the street fades to zero in 2 s (soundForPinto in web/app.js; strength VOGELS_BIJ_PINTO). This replaces the full silence of earlier that day.
+- If the sound files arrive after Pinto is already in view (slow connection, fast tapping), the street no longer fades in behind him.
+- The maker heard no sound at all on his iPhone. Likely cause, NOT confirmed on the phone: Web Audio is muted by the iPhone's silent switch. The game now sets navigator.audioSession.type = "playback" inside the Begin tap; on phones without that setting it keeps a silent audio element playing, the older workaround. The ?diag panel shows which route was taken and whether the sound clock runs.
+- A tap also resumes the sound if the phone suspended it (call, tab switch).
