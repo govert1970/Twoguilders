@@ -50,7 +50,7 @@
       "straat: " + street + (streetLost ? ", TEKENLAAG KWIJT" : "") +
         (st ? (streetMoves ? ", tekent (" + streetMoves + "/s)" : st.run ? ", TEKENT NIET" : ", gepauzeerd") +
               (st.vis ? "" : " [niet in beeld]") + (st.pace ? " [traag]" : "") : ""),
-      "versie: 23 dec q",
+      "versie: 23 dec s",
       "pinto: " + (p ? (p.lost ? "TEKENLAAG KWIJT" : document.body.classList.contains("pinto") ? (pintoMoves ? "beweegt (" + pintoMoves + "/s)" : "STAAT STIL") : "wacht tot hij in beeld is") : "levend portret NIET gestart"),
       "uitleg geopend: " + (window.uitleg ? window.uitleg.log.filter((x) => x === "open").length + "x "  + window.uitleg.log.filter((x) => x !== "open").join(", ") : "-"),
       "geluid: " + (typeof ambience === "undefined" || !ambience.length ? "niet gestart"
@@ -60,7 +60,10 @@
         (typeof audioCtx !== "undefined" && audioCtx ? " · geluidsklok " + audioCtx.currentTime.toFixed(0) + " s" : " · NIET GESTART"),
       "vogels bij Pinto: " + (typeof birds !== "undefined" && birds.loaded ? "geladen" : "niet geladen"),
       "muziek: " + (typeof music !== "undefined" && music.played ? "gespeeld" : "niet gespeeld"),
-      "stem: " + (typeof voiceBuffers === "undefined" ? "?" : Object.keys(voiceBuffers).length + " zinnen geladen"),
+      "stem: " + (typeof voiceBuffers === "undefined" ? "?" : Object.keys(voiceBuffers).length + " zinnen geladen" +
+        (typeof voiceTimes !== "undefined" && Object.keys(voiceTimes).length
+          ? ", eerste klaar na " + Math.min(...Object.values(voiceTimes)).toFixed(1) + " s, laatste na " + Math.max(...Object.values(voiceTimes)).toFixed(1) + " s" : "") +
+        (typeof voiceMissed !== "undefined" && voiceMissed.length ? ", ZONDER STEM GETOOND: " + voiceMissed.join(" ") : "")),
       lastError ? "fout: " + lastError : "fout: geen",
     ].join("\n");
   }, 1000);

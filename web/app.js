@@ -332,15 +332,36 @@ for (const [lang, files] of Object.entries(VOICE)) {
   }
 }
 
-async function loadVoices() {
+// Per zin een belofte: "deze stem is klaar om te spelen" (of: hij komt er niet).
+// Op een telefoon kost het omzetten van een geluidsbestand tijd. Vermoeden (niet bewezen): op de iPhone
+// van de maker kwamen de zinnen van de verteller daardoor te vroeg: ondertitel wel, stem niet (23 dec 2026).
+// Daarom wacht elke zin nu tot zijn eigen stem klaar is.
+const voiceReady = {};
+const voiceMissed = []; // zinnen die zonder stem zijn getoond; voor het meetkastje (?diag)
+
+const voiceTimes = {};   // na hoeveel seconden elke stem klaar was; voor het meetkastje (?diag)
+
+function loadVoices() {
   const files = VOICE[state.lang];
   if (!files || !audioCtx) return;
-  await Promise.all(Object.keys(files).map(async (key) => {
-    try {
-      const data = await voiceFiles[state.lang + ":" + key];
-      if (data) voiceBuffers[key] = await audioCtx.decodeAudioData(data.slice(0));
-    } catch (e) { /* geen stem voor deze zin: dan alleen de ondertitel */ }
-  }));
+  const begin = performance.now();
+  for (const key of Object.keys(files)) {
+    voiceReady[key] = (async () => {
+      try {
+        const data = await voiceFiles[state.lang + ":" + key];
+        if (data) voiceBuffers[key] = await audioCtx.decodeAudioData(data.slice(0));
+        voiceTimes[key] = (performance.now() - begin) / 1000;
+      } catch (e) { /* geen stem voor deze zin: dan alleen de ondertitel */ }
+    })();
+  }
+}
+
+// Wacht tot de stem van deze zin klaar is, maar nooit langer dan een paar seconden.
+const STEM_WACHT = 6000;
+async function voiceWait(key) {
+  if (!key || !voiceReady[key] || voiceBuffers[key]) return;
+  await Promise.race([voiceReady[key], new Promise((r) => setTimeout(r, STEM_WACHT))]);
+  if (!voiceBuffers[key]) voiceMissed.push(key);
 }
 
 // De zin die nu klinkt. Een nieuwe zin, of een tik om door te gaan, kapt hem zacht af:
@@ -467,6 +488,7 @@ async function hideLine() {
 // voice: de naam van een opgenomen zin (zie VOICE). Is die er, dan duurt de zin zo lang als de stem
 // en komen de woorden in dat tempo op. Is er geen stem (bijvoorbeeld in het Engels), dan geldt de leestijd.
 async function say(name, line, { narrator = false, voice = null } = {}) {
+  await voiceWait(voice);
   const seconds = speak(voice);
   showLine(name, line, narrator, seconds);
   await sleep(seconds ? seconds * 1000 + 600 : readingTime(line));
@@ -506,6 +528,7 @@ function waitForAnswer() {
 }
 
 async function ask(line, voice) {
+  await voiceWait(voice);
   body.classList.add("speaking");
   const seconds = speak(voice);
   showLine("Daniel Pinto", line, false, seconds);
@@ -617,6 +640,7 @@ async function play() {
   // zodat de speler krijgt wat de opening beloofde: werk.
   const end = closingLine();
   body.classList.add("speaking");
+  await voiceWait(end.voice);
   const endSeconds = speak(end.voice);
   showLine("Daniel Pinto", end.line, false, endSeconds);
   await sleep(endSeconds ? endSeconds * 1000 + 1200 : readingTime(end.line));

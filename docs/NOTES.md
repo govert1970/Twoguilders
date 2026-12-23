@@ -127,3 +127,9 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - web/app.js no longer holds the spoken lines or the list of voice files. Screen labels (buttons, place card, Pinto's card) are still in TEXT in app.js.
 - Recording through the ElevenLabs API (--maak) is written but has NOT run yet: no key and no voice ids in this session. The endpoint and response shape are from memory and must be confirmed on the first real call.
 - Lesson: when cutting a block out of a file by its start and end markers, check what else sits between them. This refactor dropped STEM_VOLUME that way; the replay test caught it (the Dutch opening hung before the first line).
+
+## Narrator silent on the iPhone (23 Dec 2026)
+- After the silent-switch fix the maker heard music and other sounds on his iPhone, but not the narrator. Suspected cause, NOT confirmed on the phone: turning a sound file into playable sound takes time on a phone, and the narrator's first lines started before their voices were ready; a line without a ready voice was shown as subtitle only.
+- Reproduced in the emulated phone by slowing that step to 9 s: the first two narrator lines were silent, everything later had its voice. Same pattern as reported.
+- Fix: every line now waits until its own voice is ready (voiceWait in web/app.js), at most 6 s; after that it is shown without voice and listed in ?diag as "ZONDER STEM GETOOND". ?diag also shows after how many seconds the first and last voice were ready.
+- A first attempt loaded the voices one after another, narrator first. Under the same slow test that was worse (everything queued behind everything), so voices still load together.
