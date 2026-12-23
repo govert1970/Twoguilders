@@ -16,34 +16,8 @@ const TEXT = {
     answer: "Typ je antwoord",
     edit: "Wijzig",
     place: "Breestraat, Amsterdam<br>maandag 25 april 1650",
-    // Context vooraf (inhoudsthread, 23 dec): een testspeler wist niet wie Pinto was.
-    // De vijf zinnen van de verteller zijn door Govert ingesproken (web/assets/stem/verteller_nl_*.mp3).
-    // De tekst moet woord voor woord gelijk zijn aan de opname.
-    narrator: [
-      "Je bent in Amsterdam, in het jaar 1650.",
-      "Je hebt twee gulden op zak, genoeg voor ongeveer een week.",
-      "Je kent hier niemand, en niemand mag merken dat je uit een andere tijd komt.",
-      "Zoek voor vanavond werk en een bed.",
-      "Weet je iets niet? Tik dan rechtsboven. De tijd staat dan stil.",
-    ],
     girlName: "Meisje met emmer",
-    girl: [
-      "Zoek je werk? Vraag het aan Pinto, in dat hoekhuis.",
-      "Hij handelt in tabak. Hij zegt niet veel, maar hij let goed op.",
-    ],
     cardText: "Handelt in tabak. Hij kan je werk geven.",
-    // Govert, 23 dec: Pinto vraagt eerst de naam en daarna gewoon naar de naam van de vader. Formulering VOORLOPIG.
-    first: "Jou ken ik niet. Hoe heet je?",
-    askFather: "En hoe heet je vader?",
-    // De zes zinnen van Pinto hieronder zijn door Govert ingesproken met Pinto's stem (web/assets/stem/).
-    // De tekst moet woord voor woord gelijk zijn aan de opname. De naam van de speler zit er niet in:
-    // die staat groot in beeld.
-    askFrom: "Waar kom je vandaan?",
-    nameLine: "Zo heet je hier voortaan.",
-    closing: {
-      man: "Morgen begin je bij mij in de kelder.",
-      vrouw: "Morgen begin je bij mijn vrouw, Rachel.",
-    },
   },
   en: {
     // VOORLOPIG: alle Engelse zinnen zijn een werkvertaling.
@@ -56,29 +30,14 @@ const TEXT = {
     answer: "Type your answer",
     edit: "Change",
     place: "Breestraat, Amsterdam<br>Monday 25 April 1650",
-    narrator: [
-      "You are in Amsterdam, in the year 1650.",
-      "You have two guilders in your pocket, enough for about a week.",
-      "You know nobody here, and nobody must notice that you come from another time.",
-      "Find work and a bed for tonight.",
-      "Not sure about something? Tap the top right. Time then stands still.",
-    ],
     girlName: "Girl with bucket",
-    girl: [
-      "Looking for work? Ask Pinto, in that corner house.",
-      "He trades in tobacco. He doesn't say much, but he pays attention.",
-    ],
     cardText: "Trades in tobacco. He can give you work.",
-    first: "I don't know you. What is your name?",
-    askFather: "And what is your father's name?",
-    askFrom: "Where do you come from?",
-    nameLine: "That is your name here from now on.",
-    closing: {
-      man: "Tomorrow you start with me in the cellar.",
-      vrouw: "Tomorrow you start with my wife, Rachel.",
-    },
   },
 };
+
+// De gesproken zinnen (verteller, meisje, Pinto) staan niet hier maar in regie/opening.json.
+// work/regie.py maakt daar web/regie.js van, samen met de lijst van stembestanden.
+for (const lang of Object.keys(TEXT)) Object.assign(TEXT[lang], REGIE.tekst[lang]);
 
 // Alles wat de demo over de speler weet. Staat alleen in het geheugen van dit tabblad:
 // na "Opnieuw" of het sluiten van de pagina is het weg. Er wordt niets bewaard of verstuurd.
@@ -358,23 +317,7 @@ async function startAmbience() {
 // ---------- De stemmen van Pinto, de verteller en het meisje met de emmer ----------
 // De vaste zinnen zijn vooraf opgenomen (work/stem.py knipt ze uit de opnamen van de maker).
 // Alleen in het Nederlands; in het Engels is er nog geen stem en blijft het bij ondertitels.
-const VOICE = {
-  nl: {
-    first: "pinto_nl_eerste",
-    askFather: "pinto_nl_vader",
-    askFrom: "pinto_nl_vandaan",
-    nameLine: "pinto_nl_naam",
-    closingMan: "pinto_nl_slot_man",
-    closingVrouw: "pinto_nl_slot_vrouw",
-    narrator1: "verteller_nl_1",
-    narrator2: "verteller_nl_2",
-    narrator3: "verteller_nl_3",
-    narrator4: "verteller_nl_4",
-    narrator5: "verteller_nl_5",
-    girl1: "meisje_nl_1",
-    girl2: "meisje_nl_2",
-  },
-};
+const VOICE = REGIE.stem; // per taal: welke zin welk bestand heeft
 const STEM_VOLUME = 1.0;
 const voiceBuffers = {};
 

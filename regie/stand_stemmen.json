@@ -1,0 +1,67 @@
+{
+ "verteller_nl_1.mp3": {
+  "tekst": "Je bent in Amsterdam, in het jaar 1650.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "1c295cfe807ddcbc05d69ee34e37434d9b37e592038fa311159bb8e9fa03a47c"
+ },
+ "verteller_nl_2.mp3": {
+  "tekst": "Je hebt twee gulden op zak, genoeg voor ongeveer een week.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "7fc9547a6a63b79e07311535b9f19e6b59401cd324ffb093c8a1fead3fc256fc"
+ },
+ "verteller_nl_3.mp3": {
+  "tekst": "Je kent hier niemand, en niemand mag merken dat je uit een andere tijd komt.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "15722dc4473adbae375f4175ce9ce0585e6943d39d58d75b8ba4ba67491ba454"
+ },
+ "verteller_nl_4.mp3": {
+  "tekst": "Zoek voor vanavond werk en een bed.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "e0e159a2e0d4fc1e9a12d2ae8b5a1824cbf783fa7e5384833a5f0d0915daa08c"
+ },
+ "verteller_nl_5.mp3": {
+  "tekst": "Weet je iets niet? Tik dan rechtsboven. De tijd staat dan stil.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "d81c41777ee79c0f28684fe55760e482273f9ee4fcc264f9bde6dc3bb25fb5cf"
+ },
+ "meisje_nl_1.mp3": {
+  "tekst": "Zoek je werk? Vraag het aan Pinto, in dat hoekhuis.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "c6eeed56773c7c40392410a45abdf0f21fedc5a1e91f3938061f77f03f9ea637"
+ },
+ "meisje_nl_2.mp3": {
+  "tekst": "Hij handelt in tabak. Hij zegt niet veel, maar hij let goed op.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "c054cc2636df98fc842827a8a10df4d901987a5203f203430b4a751069273b81"
+ },
+ "pinto_nl_eerste.mp3": {
+  "tekst": "Jou ken ik niet. Hoe heet je?",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "566883e2fdfffa76bdcd3ff755d07f3a440d5f4039d3d879df6b26d77ae65f75"
+ },
+ "pinto_nl_vader.mp3": {
+  "tekst": "En hoe heet je vader?",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "762796a2695da92ef55c353e65a66088ed4e3b7e0730dd82bd0c21660fb5ecaa"
+ },
+ "pinto_nl_vandaan.mp3": {
+  "tekst": "Waar kom je vandaan?",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "c491290c41ff03fa7808b3dfd9bf9f12e8a13e819f79b3eecff890880180d8b0"
+ },
+ "pinto_nl_naam.mp3": {
+  "tekst": "Zo heet je hier voortaan.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "5521fe4c7e1c0aeb3afe061446277df44b5e0672cd32fe4347fe859259d4bb6a"
+ },
+ "pinto_nl_slot_man.mp3": {
+  "tekst": "Morgen begin je bij mij in de kelder.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "d6833a801d288f7c0d9a11d9a3c2f7bb8ab05171e35d4ff8ecb72c068ba608b0"
+ },
+ "pinto_nl_slot_vrouw.mp3": {
+  "tekst": "Morgen begin je bij mijn vrouw, Rachel.",
+  "bron": "opname van de maker (23 dec 2026)",
+  "sha256": "2693fee973cb673ed0c895c6e60491134eb66da2fc8401773de3227f42519d6b"
+ }
+}

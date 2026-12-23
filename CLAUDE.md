@@ -17,6 +17,7 @@ Een spel waarin je een leven leidt in het Amsterdam van 1650. De opdrachtgever, 
 - Zeg bij elke test of hij op een nagebootste of op een echte telefoon is gedaan.
 - Hoog de versieregel in `web/diag.js` op bij elke wijziging aan de site.
 - Controleer de naamregels met `node work/test_naam.js`.
+- Gesproken zinnen staan in `regie/opening.json` en nergens anders. Verander een zin daar, draai `python3 work/regie.py`, en voeg niets samen voordat `python3 work/regie.py --controle` slaagt. Uitleg: `docs/REGIE.md`.
 - Leg een nieuwe les vast in `docs/LESSEN_ANIMATIE.md` zodra je hem leert, en werk `docs/RECEPT_PORTRET.md` bij als een stap of een standaardgetal verandert.
 - Verander `STANDAARD` in `web/portrait.js` alleen als alle portretten anders moeten; één persoon wijkt af via `PORTRET.karakter`.
 - API-sleutels komen nooit in de chat en nooit in deze repository.
