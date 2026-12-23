@@ -106,20 +106,35 @@
     );
   }
 
-  // Eerste antwoord: "Ik heet Govert, mijn vader heet Dirk."
+  // Een tweede naam die op een achternaam van nu lijkt (Jansen, Sandwijk, Dijkstra) is geen vadernaam.
+  const ACHTERNAAM = /(sen|sma|stra|inga|ink|berg|burg|veld|dijk|wijk|huis|hof|boom|beek|kamp|man|mans)$/i;
+  const kanVaderZijn = (w) => isNaam(w) && !ACHTERNAAM.test(w);
+
+  // Eerste antwoord op "Hoe heet je, en van wie ben je er een?"
+  // Pinto vroeg zelf naar de vader, dus een tweede naam in het antwoord is de vader:
+  //   "Ik heet Govert, mijn vader heet Dirk"  "Govert, van Dirk"  "Govert van Dirk"  "Govert en Dirk"  "Govert Dirk"
   function leesAntwoord(tekst) {
-    const vader = leesVaderUitZin(tekst);
+    let vader = leesVaderUitZin(tekst);
     let voornaam =
       na(tekst, new RegExp("\\b(?:ik\\s+heet|ik\\s+ben|naam\\s+is|noemen\\s+me|noem\\s+me|my\\s+name\\s+is|name\\s+is|i\\s+am|i'm|call\\s+me)\\s+" + N, "iu")) ||
       eersteNaam(tekst);
-    let v = vader;
-    // "Govert, Dirk": twee losse namen met een komma ertussen.
-    if (!v) {
-      const twee = tekst.trim().match(new RegExp("^" + N + "\\s*[,;]\\s*" + N + "\\.?$", "u"));
-      if (twee && isNaam(twee[1]) && isNaam(twee[2])) { voornaam = twee[1]; v = twee[2]; }
+
+    if (!vader && voornaam) {
+      // Wat staat er na de voornaam?
+      const rest = tekst.slice(tekst.toLocaleLowerCase("nl").indexOf(voornaam.toLocaleLowerCase("nl")) + voornaam.length);
+      const w = woorden(rest);
+      const eerste = (w[0] || "").toLocaleLowerCase("nl");
+      const lidwoord = ["de", "der", "den", "het", "'t", "ten", "ter", "the"];
+      if ((eerste === "van" || eerste === "of") && w[1] && !lidwoord.includes(w[1].toLocaleLowerCase("nl")) && kanVaderZijn(w[1])) {
+        vader = w[1]; // "Govert van Dirk"; niet bij "van der Meer" of "van Sandwijk"
+      } else if ((eerste === "en" || eerste === "and") && w.length === 2 && kanVaderZijn(w[1])) {
+        vader = w[1]; // "Govert en Dirk"
+      } else if (w.length === 1 && kanVaderZijn(w[0])) {
+        vader = w[0]; // "Govert Dirk" of "Govert, Dirk"
+      }
     }
-    if (v && voornaam && v.toLocaleLowerCase("nl") === voornaam.toLocaleLowerCase("nl") && !vader) v = null;
-    return { voornaam: voornaam || null, vader: v || null };
+    if (vader && voornaam && vader.toLocaleLowerCase("nl") === voornaam.toLocaleLowerCase("nl")) vader = null;
+    return { voornaam: voornaam || null, vader: vader || null };
   }
 
   // Antwoord op "En je vader?"

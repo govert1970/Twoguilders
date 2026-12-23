@@ -44,3 +44,8 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - For now the player types. Reading the typed answer (leesAntwoord, leesVader, leesHerkomst in naam.js) is a stopgap: from step 3 Claude reads the spoken answer and naam.js keeps building the name.
 - Lines marked VOORLOPIG in web/app.js (askFrom, nameLine, all English) still need the scene script.
 - Check with node work/test_naam.js.
+
+## Checking motion on a phone (23 Dec 2026)
+- Add ?diag to the link for a small panel: reduced-motion setting, WebGL, frames per second, whether the street started and whether the portrait draws. It only measures; nothing is sent.
+- scene.js stops the street when the phone has "reduce motion" on (prefers-reduced-motion). The portrait does not look at that setting.
+- The portrait falls back to the still image if the phone takes its WebGL context away.
