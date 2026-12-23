@@ -100,7 +100,11 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - The opening is now about 15 s longer: Pinto's first question comes 46 s after Begin (measured without tapping ahead); before it was about 32 s (calculated from the old reading times, not measured).
 - A tap ahead, or the next line, fades out the line that is playing (stopVoice in web/app.js), so two voices never overlap.
 - The voice files are fetched when the page opens and decoded after the tap on Begin.
-- The girl with the bucket has no voice yet; her two lines are subtitles only.
 
 ## Silence behind Pinto (23 Dec 2026)
 - The maker heard the street sound repeat while Pinto talks. The street now fades out over 3 s when Pinto comes into view and stays silent during the conversation (STRAAT_BIJ_PINTO = 0 in web/app.js). It keeps running silently, so it can fade back in when the street returns at the end of the scene.
+
+## The girl's voice (23 Dec 2026)
+- The maker recorded the two lines of the girl with the bucket (work/geluid/meisje_opening.mp3); work/stem.py cuts them into web/assets/stem/meisje_nl_1.mp3 and _2.mp3. With this every Dutch line in the demo has a voice: narrator (5), girl (2), Pinto (6).
+- Her recording is the quietest of the three (-21 LUFS against -19.5 for the narrator and -17 for Pinto). The levels were left as recorded; the maker judges by ear.
+- An earlier upload for her held a different, grumbling text without Pinto in it; the maker withdrew it and it was not used.

@@ -1,6 +1,6 @@
-# Knipt de vaste zinnen van Pinto en van de verteller uit de opnamen van de maker.
+# Knipt de vaste zinnen van Pinto, de verteller en het meisje met de emmer uit de opnamen van de maker.
 #
-# Bronnen: work/geluid/pinto_vaste_zinnen.mp3 en work/geluid/verteller_opening.mp3, door de maker gemaakt
+# Bronnen: de opnamen in work/geluid/ (zie OPNAMEN hieronder), door de maker gemaakt
 # in ElevenLabs. Elke opname bevat een rij zinnen met korte pauzes. De plekken hieronder zijn gevonden door de
 # stiltes te meten en elk stuk door een spraakherkenner te laten lezen (zie docs/NOTES.md).
 #
@@ -25,6 +25,10 @@ OPNAMEN = {
         ('verteller_nl_3',  7.66, 12.00, 'Je kent hier niemand, en niemand mag merken dat je uit een andere tijd komt.'),
         ('verteller_nl_4', 12.50, 14.55, 'Zoek voor vanavond werk en een bed.'),
         ('verteller_nl_5', 15.00, 19.05, 'Weet je iets niet? Tik dan rechtsboven. De tijd staat dan stil.'),
+    ],
+    'work/geluid/meisje_opening.mp3': [
+        ('meisje_nl_1', 0.05, 3.40, 'Zoek je werk? Vraag het aan Pinto, in dat hoekhuis.'),
+        ('meisje_nl_2', 3.79, 8.07, 'Hij handelt in tabak. Hij zegt niet veel, maar hij let goed op.'),
     ],
 }
 for bron, ZINNEN in OPNAMEN.items():
