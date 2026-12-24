@@ -149,6 +149,14 @@ Goal: a history game built step by step from paintings that stay paintings but f
 ## The leftover tip of the sleeve (24 Dec 2026)
 - With the raised hand gone, a pointed bit of sleeve still stuck up beside the left gentleman. work/mouw.py reshapes his layer (work/tex/man1.webp) so the cloak runs in one line from chest to elbow, and swaps only that layer in web/assets.js.
 
+## Free conversation with Pinto, typed (24 Dec 2026)
+- Beta step 1, decided by the maker: talk first, microphone later. Design and test criteria: docs/GESPREK_PINTO.md.
+- Only on with the secret link ?gesprek=CODE. Extra: &kort skips the opening, &model=haiku uses the cheap model, &diag shows points, cost and waiting time. Without the code the demo is unchanged.
+- web/api/pinto.js runs on Vercel and calls Claude. Vercel needs two settings: ANTHROPIC_API_KEY and PINTO_CODE. The conversation state travels with the player, signed, so it cannot be altered and nothing is stored or logged.
+- web/api/_pinto_regels.js holds the rules: the game decides steps, points and ending; the AI only words Pinto's reactions. Files with an underscore are not public.
+- The trap: if the player names Rembrandt before anyone did, the game sees it itself and makes Pinto ask how he knows. The Gids hides that name until the wall scene is over.
+- Tested with a mock Claude only (work/test_gesprek.js). NOT yet tested with the real one: how Pinto really talks, the waiting time and the cost.
+
 ## The girl vanished and came back (24 Dec 2026)
 - Seen by the maker. Two things moved her: the scene restarts her walk 9 s after she has left, and maidEnters() places her on the left for her line. With the longer narration the first walk was already in view (21 s) when the second one moved her (24.6 s).
 - Fix: scene.who(2200) now keeps her away until the game calls her again, and on a phone she is already away on the start screen. Measured in real time in an emulated phone: she is in view once, from 28 to 37 s, and speaks at 31 s.

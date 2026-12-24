@@ -71,7 +71,10 @@
 
   buttons.forEach((b) => b.addEventListener("click", () => {
     const h = HELP[state.lang];
-    $("help-answer").textContent = (state.met ? h.after : h.before)[b.dataset.help];
+    let tekst = (state.met ? h.after : h.before)[b.dataset.help];
+    // In het vrije gesprek mag de gids de naam van de buurman niet verklappen voordat die scène voorbij is.
+    if (b.dataset.help === "real" && state.met && window.praat && praat.aan && !praat.voorbijMuur) tekst = "Daniel Pinto heeft echt bestaan. Hij kocht dit hoekhuis in 1645 en handelde in tabak. Dit gesprek is verzonnen.";
+    $("help-answer").textContent = tekst;
     buttons.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
     log.push(b.dataset.help);
   }));

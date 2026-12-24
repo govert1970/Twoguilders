@@ -618,7 +618,29 @@ if (window.visualViewport) {
 // ---------- De scène ----------
 async function play() {
   const t = TEXT[state.lang];
+  const vrij = window.praat && praat.aan; // het vrije gesprek (gesprek.js), alleen met de geheime link
+  if (!vrij || !praat.kort) await opening(t);
+  else { body.classList.add("pinto"); state.met = true; soundForPinto(true); await sleep(1500); }
+  pauseStreet(true); // de straat is nu uit beeld
 
+  // Pinto vraagt wie je bent en geeft je een naam van 1650
+  await askName(t);
+
+  if (vrij) return praat.start();
+
+  // Zonder de geheime link eindigt de demo met Pinto's slotzin,
+  // zodat de speler krijgt wat de opening beloofde: werk.
+  const end = closingLine();
+  body.classList.add("speaking");
+  await voiceWait(end.voice);
+  const endSeconds = speak(end.voice);
+  showLine("Daniel Pinto", end.line, false, endSeconds);
+  await sleep(endSeconds ? endSeconds * 1000 + 1200 : readingTime(end.line));
+  body.classList.remove("speaking");
+  body.classList.add("done");
+}
+
+async function opening(t) {
   // Aankomst
   clock.skippable = true;
   await sleep(1000);
@@ -651,21 +673,6 @@ async function play() {
   await showCard("Daniel Pinto", t.cardText);
   clock.skippable = false;
   await sleep(300);
-  pauseStreet(true); // de straat is nu uit beeld
-
-  // Pinto vraagt wie je bent en geeft je een naam van 1650
-  await askName(t);
-
-  // Hier begint in stap 3 het vrije gesprek. Tot die tijd eindigt de demo met Pinto's slotzin,
-  // zodat de speler krijgt wat de opening beloofde: werk.
-  const end = closingLine();
-  body.classList.add("speaking");
-  await voiceWait(end.voice);
-  const endSeconds = speak(end.voice);
-  showLine("Daniel Pinto", end.line, false, endSeconds);
-  await sleep(endSeconds ? endSeconds * 1000 + 1200 : readingTime(end.line));
-  body.classList.remove("speaking");
-  body.classList.add("done");
 }
 
 // ---------- Begin ----------

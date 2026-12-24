@@ -442,3 +442,31 @@ body.paused #pinto img, body.paused #pinto canvas, body.paused #glow { animation
   #subtitle { font-size: clamp(1.2rem, 1.7vw, 1.6rem); left: 15%; right: 15%; }
   #place { font-size: clamp(1.1rem, 1.5vw, 1.4rem); }
 }
+
+/* ---------- Het vrije gesprek (gesprek.js) ---------- */
+body.denkt::after {
+  content: "Pinto denkt na";
+  position: fixed;
+  left: 0; right: 0;
+  bottom: calc(4rem + env(safe-area-inset-bottom));
+  text-align: center;
+  font-style: italic;
+  opacity: 0.75;
+  text-shadow: 0 1px 3px #000, 0 0 16px #000;
+  animation: denkt 1.6s ease-in-out infinite;
+}
+@keyframes denkt { 50% { opacity: 0.35; } }
+.melding {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 1.4rem; padding: 1.6rem; overflow-y: auto;
+  background: rgba(10, 7, 3, 0.9);
+}
+.melding p { margin: 0; max-width: 26rem; font-size: 1.15rem; line-height: 1.5; white-space: pre-line; }
+.melding button, #copy-talk {
+  font: inherit; min-height: 44px; padding: 0.4rem 1.4rem;
+  color: var(--ink); background: var(--gold); border: none; border-radius: 999px;
+}
+#copy-talk { position: fixed; left: 50%; transform: translateX(-50%); top: calc(4.6rem + env(safe-area-inset-top)); z-index: 5; }
+#copy-talk[hidden] { display: none; }
+body.praten #playername { opacity: 0; visibility: hidden; pointer-events: none; }
