@@ -11,13 +11,15 @@ const ok = (what, good, info = "") => { if (!good) bad++; console.log((good ? "o
   const url = "http://localhost:" + srv.address().port + "/";
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   for (const [lang, who, skip] of [["nl", "man", false], ["en", "vrouw", true]]) {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: lang === "nl" ? "nl-NL" : "en-GB" });
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: "en-GB" /* een Engelse telefoon moet ook in het Nederlands beginnen */ });
     p.on("pageerror", (e) => ok("geen fout in de pagina", false, e.message));
     const shot = (n) => out && p.screenshot({ path: path.join(out, lang + "_" + n + ".png") });
     const line = () => p.evaluate(() => document.querySelector("#subtitle.show .line")?.textContent.trim() || "");
     await p.goto(url); await p.evaluate(() => window.ready);
-    await p.click(`[data-who=${who}]`); await p.click("#begin");
+    ok(lang + ": begint in het Nederlands", (await p.evaluate(() => state.lang)) === "nl"); if (lang === "en") await p.click("[data-lang=en]"); await p.click(`[data-who=${who}]`); await p.click("#begin");
     const t0 = Date.now();
+    await p.waitForFunction(() => Object.keys(voiceBuffers).length === 13, null, { timeout: 15000 }).catch(() => {});
+    ok(lang + ": stemmen geladen", (await p.evaluate(() => Object.keys(voiceBuffers).length)) === 13);
     if (skip) {
       const iv = setInterval(() => p.mouse.click(195, 300).catch(() => {}), 400);
       await p.waitForSelector("body.asking", { timeout: 60000 }); clearInterval(iv);

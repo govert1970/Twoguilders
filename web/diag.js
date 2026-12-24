@@ -50,7 +50,8 @@
       "straat: " + street + (streetLost ? ", TEKENLAAG KWIJT" : "") +
         (st ? (streetMoves ? ", tekent (" + streetMoves + "/s)" : st.run ? ", TEKENT NIET" : ", gepauzeerd") +
               (st.vis ? "" : " [niet in beeld]") + (st.pace ? " [traag]" : "") : ""),
-      "versie: 23 dec t",
+      "versie: 24 dec a",
+      "taal: " + state.lang + " (telefoon: " + navigator.language + ")",
       "pinto: " + (p ? (p.lost ? "TEKENLAAG KWIJT" : document.body.classList.contains("pinto") ? (pintoMoves ? "beweegt (" + pintoMoves + "/s)" : "STAAT STIL") : "wacht tot hij in beeld is") : "levend portret NIET gestart"),
       "uitleg geopend: " + (window.uitleg ? window.uitleg.log.filter((x) => x === "open").length + "x "  + window.uitleg.log.filter((x) => x !== "open").join(", ") : "-"),
       "geluid: " + (typeof ambience === "undefined" || !ambience.length ? "niet gestart"

@@ -342,13 +342,15 @@ const voiceMissed = []; // zinnen die zonder stem zijn getoond; voor het meetkas
 const voiceTimes = {};   // na hoeveel seconden elke stem klaar was; voor het meetkastje (?diag)
 
 function loadVoices() {
-  const files = VOICE[state.lang];
+  // Heeft een taal nog geen stemmen (Engels), dan klinkt het Nederlands met ondertitels in de gekozen taal.
+  const voiceLang = VOICE[state.lang] ? state.lang : "nl";
+  const files = VOICE[voiceLang];
   if (!files || !audioCtx) return;
   const begin = performance.now();
   for (const key of Object.keys(files)) {
     voiceReady[key] = (async () => {
       try {
-        const data = await voiceFiles[state.lang + ":" + key];
+        const data = await voiceFiles[voiceLang + ":" + key];
         if (data) voiceBuffers[key] = await audioCtx.decodeAudioData(data.slice(0));
         voiceTimes[key] = (performance.now() - begin) / 1000;
       } catch (e) { /* geen stem voor deze zin: dan alleen de ondertitel */ }
@@ -673,5 +675,5 @@ $("begin").addEventListener("click", () => {
 
 $("again").addEventListener("click", () => location.reload());
 
-// Kies de taal van de telefoon als die Engels is.
-if (!(navigator.language || "nl").toLowerCase().startsWith("nl")) setLang("en");
+// Altijd in het Nederlands beginnen, ook op een telefoon die op Engels staat: de testers zijn Nederlands en
+// alleen het Nederlands heeft stemmen. Wie Engels wil, kiest dat op het startscherm.
