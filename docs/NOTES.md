@@ -140,3 +140,6 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - clampCam in web/scene.js now counts only what the screen shows, so on an upright phone the camera can move sideways without zooming. maker.html is unchanged. On a wide screen the whole house is already in view and only the second move is visible.
 - The girl no longer crosses on her own schedule: maidEnters() brings her in during the narrator's last line. If that line is ever dropped, check that she is still in view when she speaks.
 - The raised hand is no longer drawn (it had too few fingers, and there was no better hand to paint in). The other hands are part of the figures and stay still.
+
+## The leftover tip of the sleeve (24 Dec 2026)
+- With the raised hand gone, a pointed bit of sleeve still stuck up beside the left gentleman. work/mouw.py reshapes his layer (work/tex/man1.webp) so the cloak runs in one line from chest to elbow, and swaps only that layer in web/assets.js.
