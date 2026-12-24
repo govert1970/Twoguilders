@@ -53,3 +53,8 @@ De stappen voor een nieuw portret, met de vaste instellingen, staan in `docs/REC
 - De proeflinks van Vercel zijn afgeschermd; Govert bekijkt alles op de vaste link, na het samenvoegen.
 - Sleutels komen nooit in de chat en nooit in de code.
 - Ideeën die buiten de opdracht vallen, gaan op `docs/NA_DE_DEMO.md`.
+
+## Tekst en camera moeten hetzelfde aanwijzen (23 dec 2026)
+
+- **Noemt iemand een plek, dan moet de camera precies daarheen.** Een testspeler hoorde "hoekhuis" en zag de camera naar twee mannen gaan. Controleer elke zin die een plek of persoon noemt op een staande telefoon.
+- **Vergroot handen voordat je ze laat bewegen.** Beweging trekt de aandacht. Kloppen de vingers niet, laat de hand dan weg of stil.
