@@ -50,7 +50,7 @@
       "straat: " + street + (streetLost ? ", TEKENLAAG KWIJT" : "") +
         (st ? (streetMoves ? ", tekent (" + streetMoves + "/s)" : st.run ? ", TEKENT NIET" : ", gepauzeerd") +
               (st.vis ? "" : " [niet in beeld]") + (st.pace ? " [traag]" : "") : ""),
-      "versie: 24 dec b",
+      "versie: 24 dec c",
       "taal: " + state.lang + " (telefoon: " + navigator.language + ")",
       "pinto: " + (p ? (p.lost ? "TEKENLAAG KWIJT" : document.body.classList.contains("pinto") ? (pintoMoves ? "beweegt (" + pintoMoves + "/s)" : "STAAT STIL") : "wacht tot hij in beeld is") : "levend portret NIET gestart"),
       "uitleg geopend: " + (window.uitleg ? window.uitleg.log.filter((x) => x === "open").length + "x "  + window.uitleg.log.filter((x) => x !== "open").join(", ") : "-"),
@@ -65,6 +65,7 @@
         (typeof voiceTimes !== "undefined" && Object.keys(voiceTimes).length
           ? ", eerste klaar na " + Math.min(...Object.values(voiceTimes)).toFixed(1) + " s, laatste na " + Math.max(...Object.values(voiceTimes)).toFixed(1) + " s" : "") +
         (typeof voiceMissed !== "undefined" && voiceMissed.length ? ", ZONDER STEM GETOOND: " + voiceMissed.join(" ") : "")),
+      window.praat && praat.aan ? "gesprek: " + (praat.meting ? "beurt " + praat.meting.beurt + ", vertrouwen " + praat.meting.vertrouwen + ", argwaan " + praat.meting.argwaan + ", $" + praat.meting.dollar + ", wachttijd " + (praat.meting.ms / 1000).toFixed(1) + " s, " + praat.meting.model : "nog niet begonnen") : "gesprek: uit",
       lastError ? "fout: " + lastError : "fout: geen",
     ].join("\n");
   }, 1000);

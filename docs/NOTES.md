@@ -148,3 +148,11 @@ Goal: a history game built step by step from paintings that stay paintings but f
 
 ## The leftover tip of the sleeve (24 Dec 2026)
 - With the raised hand gone, a pointed bit of sleeve still stuck up beside the left gentleman. work/mouw.py reshapes his layer (work/tex/man1.webp) so the cloak runs in one line from chest to elbow, and swaps only that layer in web/assets.js.
+
+## Free conversation with Pinto, typed (24 Dec 2026)
+- Beta step 1, decided by the maker: talk first, microphone later. Design and test criteria: docs/GESPREK_PINTO.md.
+- Only on with the secret link ?gesprek=CODE. Extra: &kort skips the opening, &model=haiku uses the cheap model, &diag shows points, cost and waiting time. Without the code the demo is unchanged.
+- web/api/pinto.js runs on Vercel and calls Claude. Vercel needs two settings: ANTHROPIC_API_KEY and PINTO_CODE. The conversation state travels with the player, signed, so it cannot be altered and nothing is stored or logged.
+- web/api/_pinto_regels.js holds the rules: the game decides steps, points and ending; the AI only words Pinto's reactions. Files with an underscore are not public.
+- The trap: if the player names Rembrandt before anyone did, the game sees it itself and makes Pinto ask how he knows. The Gids hides that name until the wall scene is over.
+- Tested with a mock Claude only (work/test_gesprek.js). NOT yet tested with the real one: how Pinto really talks, the waiting time and the cost.
