@@ -145,3 +145,6 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - The maker still heard music but none of the three voices on his iPhone. Reproduced: the demo chose English on any phone whose language is not Dutch, and English has no recordings. This explains the earlier report of 23 Dec as well; the timing theory above was never confirmed. Not yet confirmed on his phone.
 - Fix: the demo always starts in Dutch, and a language without recordings now plays the Dutch voices under its own subtitles.
 - ?diag shows the language of the game and of the phone. work/test_opening.js checks that the voices load in both languages.
+
+## The leftover tip of the sleeve (24 Dec 2026)
+- With the raised hand gone, a pointed bit of sleeve still stuck up beside the left gentleman. work/mouw.py reshapes his layer (work/tex/man1.webp) so the cloak runs in one line from chest to elbow, and swaps only that layer in web/assets.js.
