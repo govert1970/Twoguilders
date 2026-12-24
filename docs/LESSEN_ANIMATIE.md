@@ -60,3 +60,4 @@ De stappen voor een nieuw portret, met de vaste instellingen, staan in `docs/REC
 - **Vergroot handen voordat je ze laat bewegen.** Beweging trekt de aandacht. Kloppen de vingers niet, laat de hand dan weg of stil.
 - **Haal je een los deel weg, kijk dan ook naar wat eraan vastzat.** Na het weghalen van de hand bleef een puntje mouw staan. Vergroot de figuur en werk de omtrek bij (voorbeeld: `work/mouw.py`).
 - **Eén figuur heeft één baas.** Zet het spel iemand op een vaste plek neer, zet dan zijn eigen vaste rondje uit. Verandert de lengte van de tekst, meet dan opnieuw wanneer iedereen in beeld is.
+- **Meet timing met de echte loopsnelheid.** Een traag testscherm laat figuren te langzaam lopen, omdat het schilderij per beeldje hoogstens 0,05 seconde vooruitgaat. Haal die grens in de test weg, en test ook liggend en op een laptop.
