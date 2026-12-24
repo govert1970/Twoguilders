@@ -446,6 +446,11 @@ async function placeFolk() {
   sc.who(2200, cartX);                                    // 2200: het meisje is rechts uit beeld
 }
 
+// Op een telefoon is het meisje al weg op het startscherm; anders verspringt ze bij de tik op Begin.
+Promise.resolve(window.ready).then(() => {
+  if (window.scene && window.scene.who && window.innerWidth / window.innerHeight / 1.5 <= 0.6) window.scene.who(2200, null);
+}).catch(() => {});
+
 function maidEnters() {
   const sc = window.scene;
   const half = 1000 * Math.min(1, window.innerWidth / window.innerHeight / 1.5);

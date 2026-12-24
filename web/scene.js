@@ -158,7 +158,7 @@ async function start(){
  for(const e of['pointerup','pointercancel'])cv.addEventListener(e,x=>fingers.delete(x.pointerId))}clampCam();
  const ro=new ResizeObserver(size);ro.observe(cv);const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe(cv);
  sync();size();render();$('wait')&&$('wait').remove();requestAnimationFrame(loop);
- window.scene={cam,clampCam,step,render,set,now,stat(){return{frames:NF,run,vis,pace}},pause(v){run=!v},seek(s,dt=1/30){for(let i=0;i<s/dt;i++)step(dt);render()},hold(){run=false},size(w){ro.disconnect();cv.width=w;cv.height=Math.round(w/1.5)},cv,who:(m,c)=>{if(m!=null)maidD=maidR.find(m);if(c!=null)cartD=cartR.find(c)}};
+ window.scene={cam,clampCam,step,render,set,now,stat(){return{frames:NF,run,vis,pace,maid:maidR.at(maidD)[0]}},pause(v){run=!v},seek(s,dt=1/30){for(let i=0;i<s/dt;i++)step(dt);render()},hold(){run=false},size(w){ro.disconnect();cv.width=w;cv.height=Math.round(w/1.5)},cv,who:(m,c)=>{if(m!=null){maidD=maidR.find(m);wMaid=m>=2200?-1e9:0/* 2200: ze blijft weg tot het spel haar roept */}if(c!=null)cartD=cartR.find(c)}};
 }
 if(MAKER){$('dials').innerHTML=DIALS.map(([k,n])=>`<label for="${k}">${n}<input type="range" id="${k}" min="0" max="100"></label>`).join('');
 $('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button>${n}</button>`).join('')}

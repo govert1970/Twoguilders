@@ -148,3 +148,7 @@ Goal: a history game built step by step from paintings that stay paintings but f
 
 ## The leftover tip of the sleeve (24 Dec 2026)
 - With the raised hand gone, a pointed bit of sleeve still stuck up beside the left gentleman. work/mouw.py reshapes his layer (work/tex/man1.webp) so the cloak runs in one line from chest to elbow, and swaps only that layer in web/assets.js.
+
+## The girl vanished and came back (24 Dec 2026)
+- Seen by the maker. Two things moved her: the scene restarts her walk 9 s after she has left, and maidEnters() places her on the left for her line. With the longer narration the first walk was already in view (21 s) when the second one moved her (24.6 s).
+- Fix: scene.who(2200) now keeps her away until the game calls her again, and on a phone she is already away on the start screen. Measured in real time in an emulated phone: she is in view once, from 28 to 37 s, and speaks at 31 s.
