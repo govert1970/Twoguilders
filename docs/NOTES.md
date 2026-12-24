@@ -156,3 +156,7 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - web/api/_pinto_regels.js holds the rules: the game decides steps, points and ending; the AI only words Pinto's reactions. Files with an underscore are not public.
 - The trap: if the player names Rembrandt before anyone did, the game sees it itself and makes Pinto ask how he knows. The Gids hides that name until the wall scene is over.
 - Tested with a mock Claude only (work/test_gesprek.js). NOT yet tested with the real one: how Pinto really talks, the waiting time and the cost.
+
+## The girl vanished and came back (24 Dec 2026)
+- Seen by the maker. Two things moved her: the scene restarts her walk 9 s after she has left, and maidEnters() places her on the left for her line. With the longer narration the first walk was already in view (21 s) when the second one moved her (24.6 s).
+- Fix: scene.who(2200) now keeps her away until the game calls her again, and on a phone she is already away on the start screen. Measured in real time in an emulated phone: she is in view once, from 28 to 37 s, and speaks at 31 s.
