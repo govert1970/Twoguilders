@@ -58,3 +58,4 @@ De stappen voor een nieuw portret, met de vaste instellingen, staan in `docs/REC
 
 - **Noemt iemand een plek, dan moet de camera precies daarheen.** Een testspeler hoorde "hoekhuis" en zag de camera naar twee mannen gaan. Controleer elke zin die een plek of persoon noemt op een staande telefoon.
 - **Vergroot handen voordat je ze laat bewegen.** Beweging trekt de aandacht. Kloppen de vingers niet, laat de hand dan weg of stil.
+- **Haal je een los deel weg, kijk dan ook naar wat eraan vastzat.** Na het weghalen van de hand bleef een puntje mouw staan. Vergroot de figuur en werk de omtrek bij (voorbeeld: `work/mouw.py`).
