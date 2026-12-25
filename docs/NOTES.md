@@ -160,3 +160,15 @@ Goal: a history game built step by step from paintings that stay paintings but f
 ## The girl vanished and came back (24 Dec 2026)
 - Seen by the maker. Two things moved her: the scene restarts her walk 9 s after she has left, and maidEnters() places her on the left for her line. With the longer narration the first walk was already in view (21 s) when the second one moved her (24.6 s).
 - Fix: scene.who(2200) now keeps her away until the game calls her again, and on a phone she is already away on the start screen. Measured in real time in an emulated phone: she is in view once, from 28 to 37 s, and speaks at 31 s.
+
+## The girl on a phone held sideways, a laptop and a tablet (24 Dec 2026)
+- Asked by the maker. On wide screens she still walked her own round, so she spoke while out of view. Now maidEnters() calls her on every screen. On a wide screen she comes from the far left and needs about 15 s, so she leaves two narrator lines earlier than on an upright phone.
+- A phone held sideways does not show the bottom of the painting, where she walks. clampCam now also counts the visible height, and the camera sinks during the narrator's last line (opStraat in web/app.js).
+- Measured in emulated screens with the walking speed corrected for the slow test machine: phone sideways, laptop, tablet, upright phone. Not on a real phone.
+
+## Pinto speaks live (25 Dec 2026)
+- The testers get Pinto with a voice. web/api/stem.js asks ElevenLabs for each line; Vercel needs ELEVENLABS_API_KEY and PINTO_STEM_ID (optional VERTELLER_STEM_ID). Without them, or when ElevenLabs fails, the conversation goes on with subtitles.
+- Only lines signed by the game are spoken, so the page cannot be used to make other speech. Fixed lines may be cached by Vercel and cost once; lines made up on the spot are sent by POST and never cached, stored or logged.
+- Default model is eleven_multilingual_v2 (same as the recorded lines); &stem=snel uses eleven_flash_v2_5 for comparison.
+- The player types, or speaks with the microphone key on the phone's own keyboard. That may silence the game's sound for a moment; geluidAan() in web/gesprek.js turns it back on. NOT tested on a real iPhone.
+- Tested with a mock Claude and a mock ElevenLabs only. &diag shows how long the voice took.

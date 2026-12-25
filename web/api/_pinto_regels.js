@@ -133,7 +133,7 @@ function vraagAanAI(s, tekst, n) {
 
 // Verwerkt het antwoord van de AI. Geeft terug wat er na elkaar te zien is.
 function verwerk(s, tekst, n, a) {
-  const regels = [{ wie: "Pinto", zin: a.zin }];
+  const regels = [{ wie: "Pinto", zin: a.zin, live: true }];
   s.gesprek.push(["Speler", tekst], ["Pinto", a.zin]);
   s.beurt++; s.inStap++;
   if (BUURMAN.test(a.zin) || n.val) s.buurmanGenoemd = true;

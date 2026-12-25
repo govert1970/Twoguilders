@@ -5,6 +5,9 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "../web"), out = process.argv[2];
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".mp3": "audio/mpeg", ".svg": "image/svg+xml", ".webp": "image/webp" };
 let bad = 0; const ok = (w, g, i = "") => { if (!g) bad++; console.log((g ? "ok    " : "FOUT  ") + w + (i ? "  (" + i + ")" : "")); };
+let gesproken = [], stemStuk = false;
+const elf = http.createServer((q, r) => { let b = ""; q.on("data", (c) => (b += c)); q.on("end", () => { gesproken.push({ pad: q.url, sleutel: q.headers["xi-api-key"], ...JSON.parse(b) });
+  if (stemStuk) { r.writeHead(401); return r.end("{}"); } r.writeHead(200, { "content-type": "audio/mpeg" }); fs.createReadStream(path.join(root, "assets/stem/pinto_nl_vader.mp3")).pipe(r); }); });
 let wat = () => ({}), laatste = null, stuk = 0;
 const basis = { zin: "Goed.", stap_klaar: true, vertrouwen: 0, argwaan: 0, beroep_1650: "", smoes: "", keuze: "geen", buiten_rol: "nee" };
 const nep = http.createServer((q, r) => { let b = ""; q.on("data", (c) => (b += c)); q.on("end", () => {
@@ -15,9 +18,9 @@ const nep = http.createServer((q, r) => { let b = ""; q.on("data", (c) => (b += 
   r.end(JSON.stringify({ stop_reason: "end_turn", usage: { input_tokens: 2000, output_tokens: 150 }, content: [{ type: "text", text: JSON.stringify({ ...basis, ...wat(stap, u) }) }] }));
 }); });
 const web = http.createServer((q, r) => { const u = q.url.split("?")[0];
-  if (u === "/api/pinto") { let b = ""; q.on("data", (c) => (b += c)); q.on("end", () => {
+  if (u === "/api/stem" || u === "/api/pinto") { let b = ""; q.on("data", (c) => (b += c)); q.on("end", () => {
     r.status = (c) => { r.statusCode = c; return r; }; r.json = (o) => { r.setHeader("content-type", "application/json"); r.end(JSON.stringify(o)); };
-    q.body = JSON.parse(b || "{}"); require("../web/api/pinto.js")(q, r); }); return; }
+    q.body = JSON.parse(b || "{}"); q.query = Object.fromEntries(new URL(q.url, "http://x").searchParams); require("../web" + u + ".js")(q, r); }); return; }
   const f = path.join(root, u.replace(/\/$/, "/index.html")); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "Content-Type": mime[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
 (async () => {
@@ -51,13 +54,21 @@ const web = http.createServer((q, r) => { const u = q.url.split("?")[0];
   wat = () => ({}); stuk = 1; ok("één storing bij Claude: speler merkt niets", (await post({ code: "geheim", staat: d.staat, tekst: "kok" })).status === 200);
   const c = laatste; ok("verzoek volgens de documentatie", c.model === "claude-sonnet-5-6" && c.output_config.format.type === "json_schema" && !("temperature" in c));
 
+  ok("zonder ElevenLabs-sleutel: alleen tekst", !d.regels[0].stem);
+  await new Promise((r) => elf.listen(0, r)); Object.assign(process.env, { ELEVENLABS_API_KEY: "elf", PINTO_STEM_ID: "pinto1", ELEVENLABS_BASE_URL: "http://localhost:" + elf.address().port });
+  wat = () => ({}); l = await speel("man", ["kok"]); const stem = (t, m = "GET") => fetch(url + "/api/stem" + (m === "GET" ? "?t=" + encodeURIComponent(t) : ""), m === "GET" ? {} : { method: "POST", body: JSON.stringify({ t }) });
+  let a = await stem(l[0].regels[0].stem); ok("vaste zin: geluid, en Vercel mag hem bewaren", a.headers.get("content-type") === "audio/mpeg" && /s-maxage/.test(a.headers.get("cache-control")) && gesproken[0].sleutel === "elf" && gesproken[0].pad.includes("/pinto1"));
+  a = await stem(l[1].regels[0].stem, "POST"); ok("bedachte zin: geluid, niets bewaard", a.status === 200 && a.headers.get("cache-control") === "no-store");
+  ok("bedachte zin nooit in een webadres", (await stem(l[1].regels[0].stem)).status === 403);
+  ok("niemand kan Pinto iets anders laten zeggen", (await stem(Buffer.from(JSON.stringify({ wie: "pinto", zin: "hallo", vast: true })).toString("base64url") + ".x")).status === 403 && (await stem(l[1].staat, "POST")).status === 403);
+
   const br = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const p = await br.newPage({ viewport: { width: 390, height: 844 }, locale: "en-GB" });
   p.on("pageerror", (e) => ok("geen fout in de pagina", false, e.message));
   const shot = (n) => out && p.screenshot({ path: path.join(out, "g_" + n + ".png") });
   wat = kies("bed", { beroep: { beroep_1650: "ziekentrooster", zin: "Een ziekentrooster dus. Dat is mooi werk, maar hier begint iedereen in de kelder." }, tellen: { zin: "Dat klopt." }, muur: { zin: "Ik heb zijn naam niet genoemd. Je zei dat je hier niemand kent. Hoe weet jij dan wie mijn buurman is?", vertrouwen: 1 } });
   await p.goto(url + "/?gesprek=geheim&kort"); await p.evaluate(() => window.ready); await shot("0_start");
-  await p.click("[data-who=man]"); await p.click("#begin");
+  await p.click("[data-who=man]"); await p.click("#begin"); gesproken = [];
   let i = 0;
   for (const t of ["Govert", "Dirk", "psycholoog", "84", "Is dat Rembrandt?", "iedereen kent zijn schilderijen", "doe maar de kelder"]) {
     await p.waitForSelector("body.asking", { timeout: 90000 }); await p.waitForTimeout(1800); await shot(++i);
@@ -67,6 +78,10 @@ const web = http.createServer((q, r) => { const u = q.url.split("?")[0];
   }
   await p.waitForSelector("body.done", { timeout: 90000 }); await p.waitForTimeout(1500); await shot("9_einde");
   ok("gesprek uitgespeeld op telefoonformaat", /vervolgd/.test(await p.textContent("#subtitle .line")) && await p.isVisible("#copy-talk"));
+  ok("Pinto sprak elke zin uit", await p.evaluate(() => Object.keys(voiceBuffers).filter((k) => /^live/.test(k)).length) >= 8 && !(await p.evaluate(() => voiceMissed.filter((k) => /^live/.test(k)).length)), gesproken.length + " zinnen");
+  stemStuk = true; await p.goto(url + "/?gesprek=geheim&kort"); await p.evaluate(() => window.ready); await p.click("[data-who=man]"); await p.click("#begin");
+  for (const t of ["Govert", "Dirk"]) { await p.waitForSelector("body.asking", { timeout: 60000 }); await p.fill("#answer-input", t); await p.keyboard.press("Enter"); await p.waitForFunction(() => !document.body.classList.contains("asking")); }
+  await p.waitForSelector("body.asking", { timeout: 60000 }); ok("ElevenLabs stuk: het gesprek gaat door met ondertitels", /voor de kost/.test(await p.textContent("#subtitle .line")));
   await p.goto(url + "/"); ok("zonder geheime link staat het gesprek uit", await p.evaluate(() => !praat.aan));
-  await br.close(); nep.close(); web.close(); console.log(bad ? bad + " fout" : "alles goed"); process.exit(bad ? 1 : 0);
+  await br.close(); nep.close(); elf.close(); web.close(); console.log(bad ? bad + " fout" : "alles goed"); process.exit(bad ? 1 : 0);
 })();

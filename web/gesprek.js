@@ -1,5 +1,6 @@
 // Het vrije gesprek met Pinto (bèta, stap 1, getypt). Staat alleen aan met de geheime link: ?gesprek=CODE
-// Extra: &kort slaat de opening over, &model=haiku laat het goedkope model spelen, &diag toont punten en kosten.
+// Extra: &kort slaat de opening over, &model=haiku laat het goedkope model spelen, &stem=snel laat het snelle model
+  // van ElevenLabs spreken, &diag toont punten en kosten.
 (function () {
   const q = new URLSearchParams(location.search);
   const code = q.get("gesprek");
@@ -20,6 +21,34 @@
   $("lang").style.visibility = "hidden";
   $("hint").textContent = "Je praat met een Pinto die door een AI wordt gespeeld.";
   $("answer-input").maxLength = 300;
+  $("answer-input").placeholder = "Typ of spreek je antwoord"; // spreken kan met het microfoontje op het toetsenbord
+
+  // ---------- Pinto's levende stem ----------
+  // Elke zin krijgt een eigen sleutel in de stemmenkast van app.js; say() en ask() wachten daar vanzelf op.
+  let teller = 0;
+  function haalStemmen(regels) {
+    for (const r of regels) {
+      if (!r.stem || !audioCtx) continue;
+      const key = (r.key = "live" + ++teller);
+      const t0 = performance.now();
+      voiceReady[key] = (async () => {
+        try {
+          const a = r.vast ? await fetch("api/stem?t=" + encodeURIComponent(r.stem))
+            : await fetch("api/stem", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: r.stem }) });
+          if (!a.ok) throw new Error("stem " + a.status);
+          voiceBuffers[key] = await audioCtx.decodeAudioData(await a.arrayBuffer());
+          praat.stemMs = Math.round(performance.now() - t0);
+        } catch (e) { console.error(String(e.message || e)); } // geen stem: dan alleen de ondertitel
+      })();
+    }
+  }
+
+  // Wie zijn antwoord inspreekt, gebruikt even de microfoon van de telefoon. Daardoor kan het geluid van het
+  // spel stilvallen; hier zetten we het weer aan voordat Pinto antwoordt.
+  async function geluidAan() {
+    if (!audioCtx || audioCtx.state === "running" || clock.paused) return;
+    await Promise.race([audioCtx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
+  }
 
   function melding(tekst) {
     return new Promise((klaar) => {
@@ -45,18 +74,19 @@
   async function toon(regels, blijftStaan) {
     for (const [i, r] of regels.entries()) {
       praat.verslag.push((r.wie || "Verteller") + ": " + r.zin);
-      if (blijftStaan && i === regels.length - 1) return ask(r.zin, null);
+      if (blijftStaan && i === regels.length - 1) return ask(r.zin, r.key || null);
       if (r.wie) body.classList.add("speaking");
-      await say(r.wie ? "Daniel Pinto" : "", r.zin, { narrator: !r.wie });
+      await say(r.wie ? "Daniel Pinto" : "", r.zin, { narrator: !r.wie, voice: r.key || null });
       body.classList.remove("speaking");
     }
     return null;
   }
 
   praat.start = async function () {
-    let d = await stuur({ begin: { naam: state.name ? state.name.toon : "", wie: state.who, model: q.get("model") } });
+    let d = await stuur({ begin: { naam: state.name ? state.name.toon : "", wie: state.who, model: q.get("model"), stem: q.get("stem") } });
     if (d.fout) { await melding(MELDING[d.fout] || MELDING.claude); body.classList.add("done"); return; }
     body.classList.add("praten"); // de grote naam maakt plaats voor het typveld en komt aan het einde terug
+    haalStemmen(d.regels);
     for (;;) {
       const tekst = await toon(d.regels, true);
       if (!tekst) continue;
@@ -65,6 +95,11 @@
       for (;;) {
         body.classList.add("denkt");
         volgende = await stuur({ staat: d.staat, tekst });
+        if (!volgende.fout) {
+          haalStemmen(volgende.regels);
+          await geluidAan();
+          if (volgende.regels[0]) await voiceWait(volgende.regels[0].key); // "denkt na" blijft staan tot hij echt praat
+        }
         body.classList.remove("denkt");
         if (!volgende.fout) break;
         await melding(MELDING[volgende.fout] || MELDING.claude);
