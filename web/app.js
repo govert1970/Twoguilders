@@ -404,6 +404,11 @@ function speak(key) {
 const HOEKHUIS = { x: 1375, y: 667, z: 1 };
 const VOORDEUR = { x: 1163, y: 800, z: 3.6 };
 
+// Op een liggende telefoon valt de onderkant van het schilderij weg, precies waar het meisje loopt.
+// Daar zakt de camera zo ver als kan. Op een staand scherm verandert dit niets.
+const zichtHoog = () => 667 * Math.min(1, window.innerHeight * 1.5 / window.innerWidth); // halve zichtbare hoogte
+const opStraat = (plek) => ({ ...plek, y: 1333 - zichtHoog() });
+
 async function zoomTo(target, ms) {
   try { await window.ready; } catch (e) { return; }
   const sc = window.scene;
@@ -432,30 +437,32 @@ async function zoomTo(target, ms) {
 // Het schilderij is breed. Op een staande telefoon zie je alleen het middelste deel, en de man met de kar
 // en het meisje met de emmer lopen daar maar af en toe doorheen. Daarom zet de demo ze bij Begin zo neer:
 // de kar loopt in de eerste seconden naar links uit beeld. Het meisje is bij Begin nog weg; maidEnters()
-// laat haar links binnenkomen tijdens de laatste zin van de verteller, zodat ze midden in beeld is als ze
+// laat haar links binnenkomen terwijl de verteller nog praat, zodat ze midden in beeld is als ze
 // begint te praten. De camera schuift daarna met haar mee naar rechts, naar het hoekhuis.
-// Op een breed scherm (laptop) is het hele schilderij te zien en blijft alles zoals het is.
+// Op een breed scherm (laptop, liggende telefoon) blijft de kar zoals hij is; het meisje wacht ook daar op haar beurt.
 async function placeFolk() {
   try { await window.ready; } catch (e) { return; }
   const sc = window.scene;
   if (!sc || !sc.who) return;
   // Halve breedte van het zichtbare deel, in schilderij-eenheden (het schilderij is 2000 breed, 3:2).
   const half = 1000 * Math.min(1, window.innerWidth / window.innerHeight / 1.5);
-  if (half > 600) return;
-  const cartX = 1000 + half * 0.33;                      // de kar loopt naar links, 42 eenheden per seconde
+  const cartX = half > 600 ? null : 1000 + half * 0.33;  // de kar loopt naar links, 42 eenheden per seconde
   sc.who(2200, cartX);                                    // 2200: het meisje is rechts uit beeld
 }
 
-// Op een telefoon is het meisje al weg op het startscherm; anders verspringt ze bij de tik op Begin.
+// Het meisje is al weg op het startscherm; anders verspringt ze bij de tik op Begin.
 Promise.resolve(window.ready).then(() => {
-  if (window.scene && window.scene.who && window.innerWidth / window.innerHeight / 1.5 <= 0.6) window.scene.who(2200, null);
+  if (window.scene && window.scene.who) window.scene.who(2200, null);
 }).catch(() => {});
 
-function maidEnters() {
+// Op een staande telefoon begint ze net buiten beeld en is ze na 6 seconden in het midden. Op een breed scherm
+// is het hele schilderij te zien: ze komt dan van ver links en doet er 15 seconden over. Daarom vertrekt ze
+// daar twee zinnen eerder. Gemeten met de lengte van de stemmen; verandert de tekst, meet dan opnieuw.
+function maidEnters(nogTeGaan) {
   const sc = window.scene;
   const half = 1000 * Math.min(1, window.innerWidth / window.innerHeight / 1.5);
-  if (!sc || !sc.who || half > 600) return;
-  sc.who(1000 - half - 370, null); // links buiten beeld; na ongeveer 6 seconden is ze in het midden
+  if (!sc || !sc.who || nogTeGaan !== (half > 600 ? 2 : 0)) return;
+  sc.who(half > 600 ? -70 : 1000 - half - 370, null);
 }
 
 // De straat hoeft niet te tekenen als Pinto het hele scherm vult; dat spaart de batterij.
@@ -654,13 +661,15 @@ async function opening(t) {
 
   // Verteller: wat heb je, en wat zoek je?
   for (const [i, line] of t.narrator.entries()) {
-    if (i === t.narrator.length - 1) maidEnters();
-    await say("", line, { narrator: true, voice: "narrator" + (i + 1) });
+    const last = i === t.narrator.length - 1;
+    maidEnters(t.narrator.length - 1 - i);
+    await Promise.all([say("", line, { narrator: true, voice: "narrator" + (i + 1) }),
+      last ? zoomTo(opStraat({ x: 1000, z: 1 }), 4000) : null]);
   }
 
   // Het meisje met de emmer noemt Pinto voordat je hem ziet
   // en de camera schuift naar het hoekhuis dat ze aanwijst
-  await Promise.all([say(t.girlName, t.girl[0], { voice: "girl1" }), zoomTo(HOEKHUIS, 4200)]);
+  await Promise.all([say(t.girlName, t.girl[0], { voice: "girl1" }), zoomTo(opStraat(HOEKHUIS), 4200)]);
 
   // Terwijl ze over hem vertelt, loopt de camera naar zijn voordeur
   await Promise.all([say(t.girlName, t.girl[1], { voice: "girl2" }), zoomTo(VOORDEUR, 5000)]);
