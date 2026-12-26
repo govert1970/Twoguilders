@@ -33,7 +33,7 @@ Bijna elke speler weet wie de buurman is en flapt het eruit: "Is dat Rembrandt?"
 Zo leert de speler zonder uitleg waar het spel over gaat: je weet te veel, en dat moet je verbergen.
 
 - **Een goede smoes** ("iedereen kent zijn schilderijen", "het meisje met de emmer zei het"): Pinto neemt hem aan. Rembrandt is in 1650 een bekende schilder, dus dit kan echt. Pinto onthoudt de smoes.
-- **Een zwakke smoes:** hij vraagt één keer door en gaat verder. Hij is op zijn hoede.
+- **Een zwakke smoes** ("hij is wereldberoemd"): hij vraagt één keer door op het punt dat de smoes openlaat. "Zijn schilderijen zijn duur, dat is waar. Maar hoe wist je dat hij hiernaast woont?"
 - **De toekomst vertellen** ("over driehonderd jaar is hij wereldberoemd"): Pinto gelooft het niet. "Hij is nu al duur genoeg. Praat zo niet tegen klanten."
 - **De speler noemt geen naam:** Pinto merkt niets. Vraagt de speler wie het is, dan zegt hij: "Hij heet Rembrandt. Hij schildert."
 
@@ -77,9 +77,9 @@ Pinto stelt de keuze zelf. Hij noemt de bedragen, de speler moet de nadelen bede
 | Slapen in de kelder | Vannacht binnen | Het is er vochtig, en je hebt altijd dienst. Verdwijnt er iets, dan was jij erbij. |
 | Bij Rachel in huis | Bed en eten | Weinig geld, en zij ziet alles. |
 
-De speler mag onderhandelen. Eén stuiver erbij kan, als hij goed heeft geteld of een goede reden geeft.
+De speler mag onderhandelen, tot vijf beurten lang. Eén stuiver erbij kan, één keer, als hij goed heeft geteld of een goede reden geeft. Daarna houdt Pinto zijn grens, zonder boos te worden. Pinto neemt nooit iemand aan die geen duidelijk ja heeft gezegd.
 
-## 6. Vier aflopen
+## 6. Vijf aflopen
 
 De speler ziet nooit punten. Pinto houdt twee dingen bij.
 
@@ -91,6 +91,7 @@ De speler ziet nooit punten. Pinto houdt twee dingen bij.
 | **Vertrouwd** | Vertrouwen 4 of meer, argwaan 0 of 1 | "Dan nog iets. Volgens mijn boek horen er zevenentachtig rollen te liggen, en ik tel er vierentachtig. Tel jij ze morgen ook eens. En praat er met niemand over." |
 | **Op proef** | Alles ertussenin | "Morgen om zes uur bij de deur. We kijken eerst een week hoe het gaat." |
 | **In de gaten gehouden** | Argwaan 2 of 3 | "Je mag morgen beginnen. Maar jij weet dingen die je niet hoort te weten, en ik wil weten hoe dat komt." |
+| **Geen akkoord** | De speler zegt nee, gaat weg of blijft afdingen | "Dan niet. Jammer, want ik kan je goed gebruiken. De kade is aan het eind van de straat, daar zoeken ze altijd mensen. Bedenk je je, dan gaat mijn deur morgen om zes uur open." |
 | **Weggestuurd** | Vertrouwen 0, na één duidelijke waarschuwing | "Nee. Ga naar de kade, daar hebben ze altijd mensen nodig." |
 
 Daarna de verteller, bij elke afloop: "Het is maandag. Je hebt twee gulden, en vanavond wordt het koud." Bij weggestuurd: "Het is maandag. Je hebt twee gulden, en nog altijd geen werk."
@@ -156,6 +157,14 @@ Testen met tien mensen: vijf die de demo kennen en vijf nieuwe. Stap 1 is gehaal
 5. minstens de helft een andere afloop of een ander verloop vertelt dan de vorige tester.
 
 Punt 5 is de belangrijkste. Vertelt iedereen hetzelfde verhaal, dan is het een filmpje en geen spel.
+
+## 9b. Wat de eerste proef leerde
+
+Govert speelde het gesprek op 24 december 2026 in de chat, met Claude als Pinto. "Ik zat er direct in. Wilde door en Pinto testen hoe ver hij wilde gaan." Hij noemde Rembrandt meteen, vroeg 25 stuivers, vroeg of vocht goed is voor tabak, en zei aan het eind nee.
+
+- **De speler zoekt grenzen op, en dat is het spel.** Elke bewoner heeft dus een echte grens nodig, een reden daarvoor, en iets wat er gebeurt als je erover gaat.
+- **Nee zeggen moet altijd kunnen**, en moet een verhaal opleveren in plaats van een einde.
+- **Een antwoord met een feit erin werkt beter dan een weigering** ("vijfentwintig krijgt een metselaar").
 
 ## 10. Wat echt is en wat verzonnen
 

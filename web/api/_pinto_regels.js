@@ -2,6 +2,7 @@
 // de afloop; de AI bedenkt alleen wat Pinto zegt en hoe hij op de speler reageert.
 const STAPPEN = ["beroep", "tellen", "muur", "keuze", "slot"];
 const MAX_IN_STAP = 3;
+const maxBeurten = (stap) => (stap === "keuze" ? 5 : MAX_IN_STAP); // onderhandelen mag langer duren
 
 const VAST = {
   beroep: () => "En wat deed je hiervoor voor de kost?",
@@ -20,6 +21,7 @@ const AFLOOP = {
     : "Dan nog iets. Volgens mijn boek horen er zevenentachtig rollen te liggen, en ik tel er vierentachtig. Tel jij ze morgen ook eens. En praat er met niemand over.",
   proef: () => "Morgen om zes uur bij de deur. We kijken eerst een week hoe het gaat.",
   gaten: () => "Je mag morgen beginnen. Maar jij weet dingen die je niet hoort te weten, en ik wil weten hoe dat komt.",
+  geen_akkoord: (s) => (s.V >= 3 ? "Dan niet. Jammer, want ik kan je goed gebruiken." : "Dan niet.") + " De kade is aan het eind van de straat, daar zoeken ze altijd mensen. Bedenk je je, dan gaat mijn deur morgen om zes uur open.",
   weg: () => "Nee. Ga naar de kade, daar hebben ze altijd mensen nodig.",
 };
 const VERTELLER_SLOT = {
@@ -38,10 +40,13 @@ ${n.telling === "goed" ? "De speler heeft het GOED. Zeg dat kort, zonder te juic
 stap_klaar is true zodra de speler een getal heeft genoemd of eerlijk zegt dat hij het niet weet.`,
   muur: (s) => `STAP DE MUUR. Er klonk gestommel achter de muur. Jij zei dat het je buurman is, zonder zijn naam.
 ${s.buurmanGenoemd ? "De speler weet nu hoe je buurman heet." : 'Vraagt de speler wie het is, zeg dan: hij heet Rembrandt, hij schildert.'}
+Geeft de speler een zwakke of overdreven uitleg voor iets wat hij niet kon weten, vraag dan door op één concreet punt dat de uitleg openlaat. Voorbeeld: "Zijn schilderijen zijn duur, dat is waar. Maar hoe wist je dat hij hiernaast woont?"
 Reageer op wat de speler zegt. stap_klaar is true zodra dit onderwerp klaar is.`,
   keuze: (s) => `STAP DE KEUZE. Je hebt twee aanbiedingen gedaan: ${VAST.keuze(s)}
-Vraagt de speler door, vertel dan eerlijk de nadelen. ${s.wie === "vrouw" ? "In huis bij Rachel ziet zij alles en is er weinig geld." : "In de kelder is het vochtig, en wie er slaapt heeft altijd dienst."} Een slaapplaats elders kost zeven tot vijftien stuivers per week. Eén stuiver per dag erbij mag, als de speler goed telde of een goede reden geeft.
-Kiest de speler, vul dan keuze in: "geld" (zelf een bed zoeken) of "bed" (${s.wie === "vrouw" ? "bij Rachel in huis" : "in de kelder slapen"}) en zet stap_klaar op true.`,
+Vraagt de speler door, vertel dan eerlijk de nadelen. ${s.wie === "vrouw" ? "In huis bij Rachel ziet zij alles en is er weinig geld." : "In de kelder is het vochtig, en wie er slaapt heeft altijd dienst."} Een slaapplaats elders kost zeven tot vijftien stuivers per week.
+ONDERHANDELEN. De speler zal proberen hoe ver hij kan gaan. Laat dat toe, maar houd je grens. Je geeft hoogstens één keer één stuiver per dag erbij, en alleen als hij goed telde of een goede reden geeft. Daarna is het nee, hoe hij ook aandringt; dan noem je een reden (een metselaar krijgt vijfentwintig en heeft het vak geleerd; buiten staan er genoeg die minder vragen) of je zegt dat jullie na een maand weer praten. Blijf rustig en word niet boos: onderhandelen is geen onbeleefdheid en kost geen vertrouwen.
+Vat zijn zwijgen of aandringen NOOIT op als ja. Alleen een duidelijk ja of een duidelijke keuze telt.
+Kiest de speler, vul dan keuze in: "geld" (zelf een bed zoeken) of "bed" (${s.wie === "vrouw" ? "bij Rachel in huis" : "in de kelder slapen"}) en zet stap_klaar op true. Slaat hij het aanbod duidelijk af, zet dan keuze op "nee" en stap_klaar op true, en zeg zelf nog niets over weggaan: het spel doet dat.`,
 };
 
 const OPDRACHT = `Je speelt Daniel Pinto, koopman in tabak, ongeveer 40 jaar, in de Breestraat in Amsterdam. Het is maandagochtend 25 april 1650. Voor je staat een onbekende die werk zoekt. Je blijft altijd Pinto.
@@ -69,7 +74,7 @@ DE VELDEN
 - zin: wat Pinto zegt, alleen gesproken tekst.
 - vertrouwen: 1 bij eerlijkheid, een zinnige vraag over het werk of een belofte om te zwijgen; -1 bij betrapt liegen, grof zijn of niet willen antwoorden; anders 0. Wees er zuinig mee.
 - argwaan: 1 bij een modern woord, kennis over later of iets wat een vreemde niet kan weten; -1 als de speler een geloofwaardige uitleg geeft voor iets wat je eerder vreemd vond; anders 0.
-- beroep_1650, smoes, keuze: alleen invullen als het in deze beurt duidelijk werd, anders "" (keuze: "geen").
+- beroep_1650, smoes, keuze: alleen invullen als het in deze beurt duidelijk werd, anders "" (keuze: "geen"). Keuze "nee" mag in elke stap, maar alleen als de speler duidelijk weggaat of het werk niet wil.
 - buiten_rol: "ai_vraag" als de speler serieus vraagt of hij met een computer of AI praat; "nood" als de speler laat merken dat het in het echte leven slecht of onveilig met hem gaat, zoals denken aan zelfmoord; "grens" als de speler seksueel wordt, haat uit over een groep of blijft schelden; anders "nee".`;
 
 const SCHEMA = {
@@ -82,7 +87,7 @@ const SCHEMA = {
     argwaan: { type: "integer", enum: [-1, 0, 1] },
     beroep_1650: { type: "string" },
     smoes: { type: "string" },
-    keuze: { type: "string", enum: ["geen", "geld", "bed"] },
+    keuze: { type: "string", enum: ["geen", "geld", "bed", "nee"] },
     buiten_rol: { type: "string", enum: ["nee", "ai_vraag", "nood", "grens"] },
   },
   required: ["zin", "stap_klaar", "vertrouwen", "argwaan", "beroep_1650", "smoes", "keuze", "buiten_rol"],
@@ -109,11 +114,11 @@ function kijk(s, tekst) {
 }
 
 function aanwijzing(s, n) {
-  const laatste = s.inStap + 1 >= MAX_IN_STAP;
+  const laatste = s.inStap + 1 >= maxBeurten(s.stap);
   return [
     STAP_UITLEG[s.stap](s, n),
     n.val ? `LET OP: de speler noemt je buurman bij naam (Rembrandt), maar niemand in dit huis heeft die naam genoemd. ${laatste ? "Laat merken dat je dat vreemd vindt en ga verder." : 'Vraag hoe hij dat weet, bijvoorbeeld: "Ik heb zijn naam niet genoemd. Hoe weet jij dan wie mijn buurman is?" stap_klaar is false.'}` : "",
-    laatste && !n.val ? "Dit is de laatste beurt in deze stap: rond af, stap_klaar is true en stel geen vraag." : "",
+    laatste && s.stap === "keuze" ? "Dit is je laatste aanbod. Kiest de speler nu niet duidelijk, dan gaat het niet door: keuze \"nee\"." : laatste && !n.val ? "Dit is de laatste beurt in deze stap: rond af, stap_klaar is true en stel geen vraag." : "",
   ].filter(Boolean).join("\n\n");
 }
 
@@ -128,7 +133,7 @@ function vraagAanAI(s, tekst, n) {
 
 // Verwerkt het antwoord van de AI. Geeft terug wat er na elkaar te zien is.
 function verwerk(s, tekst, n, a) {
-  const regels = [{ wie: "Pinto", zin: a.zin }];
+  const regels = [{ wie: "Pinto", zin: a.zin, live: true }];
   s.gesprek.push(["Speler", tekst], ["Pinto", a.zin]);
   s.beurt++; s.inStap++;
   if (BUURMAN.test(a.zin) || n.val) s.buurmanGenoemd = true;
@@ -141,7 +146,7 @@ function verwerk(s, tekst, n, a) {
   s.A = klem(s.A + (n.val ? 1 : a.argwaan), 0, 3);
   if (a.beroep_1650) s.beroep = a.beroep_1650.slice(0, 60);
   if (a.smoes) s.smoes = a.smoes.slice(0, 160);
-  if (s.stap === "keuze" && a.keuze !== "geen") s.keuze = a.keuze;
+  if (a.keuze === "nee" || (s.stap === "keuze" && a.keuze !== "geen")) s.keuze = a.keuze;
 
   if (a.buiten_rol === "nood") return { regels: [], buiten: "nood", einde: "nood" };
   const buiten = a.buiten_rol === "ai_vraag" ? "ai_vraag" : "";
@@ -152,14 +157,16 @@ function verwerk(s, tekst, n, a) {
     regels.push({ wie: "Pinto", zin: WAARSCHUWING }); s.gesprek.push(["Pinto", WAARSCHUWING]);
   }
 
-  let klaar = a.stap_klaar || s.inStap >= MAX_IN_STAP;
-  if (n.val && s.inStap < MAX_IN_STAP) klaar = false;
-  if (s.stap === "keuze" && !s.keuze && s.inStap < MAX_IN_STAP) klaar = false;
+  if (s.keuze === "nee") return slot(s, regels, "geen_akkoord", buiten);
+
+  let klaar = a.stap_klaar || s.inStap >= maxBeurten(s.stap);
+  if (n.val && s.inStap < maxBeurten(s.stap)) klaar = false;
+  if (s.stap === "keuze" && !s.keuze && s.inStap < maxBeurten(s.stap)) klaar = false;
   if (!klaar) return { regels, buiten, einde: "" };
 
   s.stap = STAPPEN[STAPPEN.indexOf(s.stap) + 1]; s.inStap = 0;
   if (s.stap === "slot") {
-    if (!s.keuze) s.keuze = "geld";
+    if (!s.keuze) return slot(s, regels, "geen_akkoord", buiten); // nooit iemand aannemen die geen ja zei
     return slot(s, regels, s.A >= 2 ? "gaten" : s.V >= 4 ? "vertrouwd" : "proef", buiten);
   }
   if (s.stap === "muur") regels.push({ wie: "", zin: VERTELLER_MUUR });
@@ -171,7 +178,7 @@ function verwerk(s, tekst, n, a) {
 function slot(s, regels, afloop, buiten) {
   s.stap = "slot"; s.afloop = afloop;
   const zin = AFLOOP[afloop](s);
-  regels.push({ wie: "Pinto", zin }, { wie: "", zin: afloop === "weg" ? VERTELLER_SLOT.geen : VERTELLER_SLOT.werk });
+  regels.push({ wie: "Pinto", zin }, { wie: "", zin: afloop === "weg" || afloop === "geen_akkoord" ? VERTELLER_SLOT.geen : VERTELLER_SLOT.werk });
   s.gesprek.push(["Pinto", zin]);
   return { regels, buiten, einde: afloop };
 }

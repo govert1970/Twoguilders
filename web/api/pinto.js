@@ -2,7 +2,7 @@
 // Sleutels staan alleen in Vercel: ANTHROPIC_API_KEY en PINTO_CODE. Er wordt niets bewaard en niets van het
 // gesprek gelogd. De stand van het gesprek reist mee met de speler, met een handtekening, zodat niemand hem kan
 // aanpassen en niemand deze pagina kan gebruiken om gratis iets anders aan Claude te vragen.
-const crypto = require("crypto");
+const H = require("./_handtekening.js");
 const R = require("./_pinto_regels.js");
 
 const MODELLEN = { // dollar per miljoen tekstdelen: erin, eruit
@@ -12,15 +12,21 @@ const MODELLEN = { // dollar per miljoen tekstdelen: erin, eruit
 const GELDIG = 2 * 3600 * 1000;
 const TEKST_MAX = 300;
 
-const geheim = () => crypto.createHash("sha256").update(process.env.ANTHROPIC_API_KEY + "|" + process.env.PINTO_CODE).digest();
-const teken = (b) => crypto.createHmac("sha256", geheim()).update(b).digest("base64url");
-const inpakken = (s) => { const b = Buffer.from(JSON.stringify(s)).toString("base64url"); return b + "." + teken(b); };
-const gelijk = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+const { gelijk } = H;
+const inpakken = (s) => H.inpakken("staat", s);
 function uitpakken(t) {
-  const [b, h] = String(t || "").split(".");
-  if (!b || !h || !gelijk(h, teken(b))) return null;
-  const s = JSON.parse(Buffer.from(b, "base64url").toString());
-  return Date.now() - s.t0 > GELDIG ? null : s;
+  const s = H.uitpakken("staat", t);
+  return !s || Date.now() - s.t0 > GELDIG ? null : s;
+}
+
+// Geeft elke zin een ondertekend briefje mee waarmee de speler het geluid kan ophalen (stem.js).
+function metStem(regels, s) {
+  if (!process.env.ELEVENLABS_API_KEY) return regels;
+  return regels.map(({ live, ...r }) => {
+    const wie = r.wie ? "pinto" : "verteller";
+    if (!process.env[wie === "pinto" ? "PINTO_STEM_ID" : "VERTELLER_STEM_ID"]) return r;
+    return { ...r, vast: !live, stem: H.inpakken("stem", { wie, zin: r.zin, vast: !live, model: s.stemModel }) };
+  });
 }
 
 async function vraagClaude(model, tekst) {
@@ -61,7 +67,8 @@ module.exports = async (req, res) => {
   if (body.begin) {
     const s = R.begin(body.begin.naam, body.begin.wie);
     s.t0 = Date.now(); s.model = MODELLEN[body.begin.model] ? body.begin.model : "sonnet"; s.dollar = 0;
-    return res.status(200).json({ regels: [{ wie: "Pinto", zin: s.gesprek[0][1] }], staat: inpakken(s), stap: s.stap, einde: "", buiten: "" });
+    s.stemModel = body.begin.stem === "snel" ? "snel" : "mooi";
+    return res.status(200).json({ regels: metStem([{ wie: "Pinto", zin: s.gesprek[0][1] }], s), staat: inpakken(s), stap: s.stap, einde: "", buiten: "" });
   }
 
   let s;
@@ -82,6 +89,6 @@ module.exports = async (req, res) => {
   }
   s.dollar += antwoord.dollar;
   const uit = R.verwerk(s, tekst, n, antwoord.a);
-  return res.status(200).json({ ...uit, staat: inpakken(s), stap: s.stap,
+  return res.status(200).json({ ...uit, regels: metStem(uit.regels, s), staat: inpakken(s), stap: s.stap,
     meting: { beurt: s.beurt, vertrouwen: s.V, argwaan: s.A, dollar: +s.dollar.toFixed(4), ms: Date.now() - t, model: s.model } });
 };

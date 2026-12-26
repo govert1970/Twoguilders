@@ -165,3 +165,10 @@ Goal: a history game built step by step from paintings that stay paintings but f
 - Asked by the maker. On wide screens she still walked her own round, so she spoke while out of view. Now maidEnters() calls her on every screen. On a wide screen she comes from the far left and needs about 15 s, so she leaves two narrator lines earlier than on an upright phone.
 - A phone held sideways does not show the bottom of the painting, where she walks. clampCam now also counts the visible height, and the camera sinks during the narrator's last line (opStraat in web/app.js).
 - Measured in emulated screens with the walking speed corrected for the slow test machine: phone sideways, laptop, tablet, upright phone. Not on a real phone.
+
+## Pinto speaks live (25 Dec 2026)
+- The testers get Pinto with a voice. web/api/stem.js asks ElevenLabs for each line; Vercel needs ELEVENLABS_API_KEY and PINTO_STEM_ID (optional VERTELLER_STEM_ID). Without them, or when ElevenLabs fails, the conversation goes on with subtitles.
+- Only lines signed by the game are spoken, so the page cannot be used to make other speech. Fixed lines may be cached by Vercel and cost once; lines made up on the spot are sent by POST and never cached, stored or logged.
+- Default model is eleven_multilingual_v2 (same as the recorded lines); &stem=snel uses eleven_flash_v2_5 for comparison.
+- The player types, or speaks with the microphone key on the phone's own keyboard. That may silence the game's sound for a moment; geluidAan() in web/gesprek.js turns it back on. NOT tested on a real iPhone.
+- Tested with a mock Claude and a mock ElevenLabs only. &diag shows how long the voice took.
